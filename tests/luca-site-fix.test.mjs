@@ -182,11 +182,13 @@ test('mobile intro has reachable enter and skip controls, keyboard dismissal, an
   assert.match(js, /function repairIntro\(\)/);
   assert.match(introSource, /data-luca-intro-enter/);
   assert.match(introSource, /data-luca-intro-skip/);
+  assert.match(introSource, /transitionRiveInputs/);
   assert.match(introSource, /Escape/);
   assert.match(introSource, /focus\(\{\s*preventScroll:\s*true\s*\}\)/);
   assert.match(css, /html:not\(\.luca-site-ready\)\s+\.transition-w\s*\{[^}]*display:\s*none\s*!important/s);
   assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*display:\s*flex\s*!important/s);
   assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*background-color:\s*#4a2e20\s*!important/i);
+  assert.match(css, /\.transition-w\[data-luca-rive-fallback="true"\]::after/);
   assert.match(css, /\.transition-btn\s+\.btn-w[^}]*min-height:\s*48px/s);
   assert.match(css, /\.luca-intro-skip[^}]*min-height:\s*48px/s);
 });
@@ -238,6 +240,7 @@ test('intro controller waits for the real transition handler, traps focus, and r
   assert.equal(page.inert, true);
   assert.equal(page.getAttribute('aria-hidden'), 'true');
   assert.equal(overlay.getAttribute('aria-modal'), 'true');
+  assert.equal(overlay.getAttribute('data-luca-rive-fallback'), 'true');
   assert.equal(document.activeElement, skip);
 
   let prevented = false;

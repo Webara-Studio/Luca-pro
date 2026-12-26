@@ -51,6 +51,8 @@
       overlay.setAttribute('aria-label', 'Welcome to Luca');
       overlay.setAttribute('aria-modal', 'true');
       overlay.setAttribute('aria-hidden', 'false');
+      if (windowRef.transitionRiveInputs) overlay.removeAttribute('data-luca-rive-fallback');
+      else overlay.setAttribute('data-luca-rive-fallback', 'true');
       visibilityObserver = new Observer(() => {
         if (windowRef.getComputedStyle(overlay).visibility === 'hidden') closeAfterTransition();
       });

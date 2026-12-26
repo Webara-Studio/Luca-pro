@@ -204,6 +204,19 @@ canvas.gl, .gl-canvas, .gl-background, .gl-wrap { display: none !important; }
   transition: opacity 140ms ease-out;
 }
 .transition-w.luca-opening::before { opacity: 1; }
+.transition-w[data-luca-rive-fallback="true"]::after {
+  content: "LUCA";
+  position: absolute;
+  z-index: 4;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #c1a06a;
+  font: 800 clamp(3.5rem, 16vw, 6.5rem)/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: .18em;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .transition-w .transition-rive { z-index: 1; }
 @keyframes luca-loader-reveal {
   from { transform: translate3d(0, 0, 0); }
