@@ -72,3 +72,22 @@ test('the Luca photo treatment remains responsive and respects reduced motion', 
   assert.match(css, /@media\s*\(max-width:/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('canonical metadata and legacy-host redirect stay aligned', () => {
+  const canonical = 'https://luca-accra-webara1.vercel.app/';
+  const image = `${canonical}assets/luca-media/lounge-atmosphere.webp`;
+  assert.ok(html.includes(`<link rel="canonical" href="${canonical}"/>`));
+  assert.ok(html.includes(`<meta property="og:url" content="${canonical}"/>`));
+  assert.ok(html.includes(`<meta content="${image}" property="og:image"/>`));
+  assert.ok(html.includes(`<meta content="${image}" property="twitter:image"/>`));
+  assert.ok(!html.includes('lando-OpenGraph.webp'));
+
+  const config = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+  const redirect = config.redirects.find(rule =>
+    rule.has?.some(condition => condition.type === 'host' && condition.value === 'lando-noris-neon\\.vercel\\.app')
+  );
+  assert.ok(redirect, 'missing redirect for the legacy project hostname');
+  assert.equal(redirect.source, '/:path*');
+  assert.equal(redirect.destination, `${canonical}:path*`);
+  assert.equal(redirect.permanent, true);
+});

@@ -40,3 +40,5 @@ node --test tests/*.test.mjs
 ## Deployment
 
 The site is hosted on Vercel. Production deployments are managed through the project's configured Vercel application.
+
+Canonical public URL: [https://luca-accra-webara1.vercel.app/](https://luca-accra-webara1.vercel.app/) (temporary Vercel alias, pending any owner-approved custom domain). The legacy `lando-noris-neon.vercel.app` hostname redirects to this URL.
