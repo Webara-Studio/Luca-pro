@@ -77,7 +77,8 @@ test('the brown Luca loader lifts away to reveal the website after page load', (
   assert.match(handoff, /ZK\.style\.visibility="visible"/, 'the loader must be restored before it exits');
   assert.match(handoff, /ZK\.style\.pointerEvents="none"/, 'the exiting curtain must not block the revealed page');
   assert.match(handoff, /ZK\.classList\.add\("luca-opening"\)/, 'the reveal must start with the actual Rive page-in');
-  assert.match(handoff, /\},900\)/, 'the loader must stay visible for the full reveal');
+  assert.match(handoff, /window\.matchMedia\&\&window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\?250:900/, 'reduced-motion users must receive a shorter dismissal duration');
+  assert.match(handoff, /\},C\)/, 'the loader dismissal must use the preference-aware duration');
   assert.ok(runtime.includes('ZK.classList.remove("luca-opening")'), 'reset the reveal before the next page transition');
   assert.match(stylesheet, /\.transition-w::before/, 'an opaque brand-brown curtain must remain above the website');
   assert.match(stylesheet, /background:\s*#4a2e20/i, 'the curtain must match the existing loader backdrop');

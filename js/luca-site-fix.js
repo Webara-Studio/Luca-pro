@@ -2,6 +2,7 @@
   'use strict';
 
   const media = '/assets/luca-media/';
+  const isLegacyImage = img => window.LucaAssetIdentity?.isLegacyImage(img, location.href) || false;
   const storyPhotos = [
     ['lounge-atmosphere.webp', 'Luca’s warmly lit lounge at night'],
     ['bar-interior.webp', 'The bar glowing under Luca’s red evening lights'],
@@ -47,7 +48,7 @@
     hero.append(copy);
     hero.querySelectorAll('.gl-canvas, [data-gl="head"], [data-rive-file="reef"], .home-hero-next-race-w, .home-hero-touch-controls-w').forEach(el => el.classList.add('luca-no-racing'));
     hero.querySelectorAll('img').forEach(img => {
-      if (/lando|norris|ln4/i.test((img.src || '') + ' ' + img.alt)) img.classList.add('luca-no-racing');
+      if (isLegacyImage(img)) img.classList.add('luca-no-racing');
     });
   }
 
@@ -177,7 +178,7 @@
 
   function removeRacingResidue() {
     document.querySelectorAll('img').forEach(img => {
-      const signatureOrSponsor = /lando|norris|ln4|monster|hilton|ralph|google|tumi|quadrant|android|ps4/i.test((img.src || '') + ' ' + img.alt);
+      const signatureOrSponsor = isLegacyImage(img);
       if (!signatureOrSponsor) return;
       const wrapper = img.closest('.footer-marquee-logo-w, .marquee-signature-w, .nav-menu-img-w, .horizontal-item-img-w');
       if (wrapper && !wrapper.closest('.is-horizontal-track')) wrapper.classList.add('luca-no-racing');
@@ -194,14 +195,20 @@
     document.querySelector('.is-lando-exe')?.setAttribute('id', 'luca-table');
   }
 
+  function repairIntro() {
+    const controller = window.LucaIntroController;
+    if (!controller || typeof controller.init !== 'function') return null;
+    return controller.init(document, window);
+  }
+
   function init() {
-    document.documentElement.classList.add('luca-site-ready');
     repairHero();
     repairBrand();
     repairStory();
     repairExperienceSections();
     removeRacingResidue();
     document.querySelectorAll('.otot-home-text-w, .otot-home-p-w, .horizontal-item-text-w, .horizontal-item-content-w').forEach(el => el.classList.add('luca-readable-panel'));
+    repairIntro();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

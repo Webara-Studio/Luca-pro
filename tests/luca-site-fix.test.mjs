@@ -2,13 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
+const require = createRequire(import.meta.url);
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const js = readFileSync(join(root, 'js/luca-site-fix.js'), 'utf8');
 const css = readFileSync(join(root, 'css/luca-site-fix.css'), 'utf8');
 const riveRuntime = readFileSync(join(root, 'js/lando.gold-v3.js'), 'utf8');
+const assetIdentityPath = join(root, 'js/luca-asset-identity.js');
+const assetIdentity = existsSync(assetIdentityPath) ? require(assetIdentityPath) : null;
+const introControllerPath = join(root, 'js/luca-intro-controller.js');
+const introController = existsSync(introControllerPath) ? require(introControllerPath) : null;
+const introSource = existsSync(introControllerPath) ? readFileSync(introControllerPath, 'utf8') : '';
 
 test('native Luca Rive assets are loaded by the site runtime and used in Luca sections', () => {
   for (const [file, artboard, machine] of [
@@ -30,6 +37,8 @@ test('native Luca Rive assets are loaded by the site runtime and used in Luca se
 test('site loads the Luca repair layer after existing site scripts', () => {
   assert.match(html, /luca-site-fix\.css/);
   assert.match(html, /luca-site-fix\.js/);
+  assert.match(html, /luca-intro-controller\.js/);
+  assert.match(riveRuntime, /data-luca-transition-ready/);
 });
 
 test('hero uses the approved Luca portrait, with a reduced mobile derivative', () => {
@@ -90,4 +99,161 @@ test('canonical metadata and legacy-host redirect stay aligned', () => {
   assert.equal(redirect.source, '/:path*');
   assert.equal(redirect.destination, `${canonical}:path*`);
   assert.equal(redirect.permanent, true);
+});
+
+test('intro tap falls back safely when the Rive transition inputs are not ready', () => {
+  const match = riveRuntime.match(/function H\$\(\{initialInput:A,transitionInInput:Q,transitionOutInput:B\}=xJ\)\{[\s\S]*?\}var xU/);
+  assert.ok(match, 'page-transition function H$ must be present in the site runtime');
+  const source = match[0].replace(/\}var xU$/, '}');
+  const scheduled = [];
+  const classNames = new Set();
+  const overlay = {
+    style: { visibility: 'visible', pointerEvents: 'auto' },
+    classList: {
+      add: name => classNames.add(name),
+      remove: name => classNames.delete(name)
+    }
+  };
+  const button = { style: { opacity: '1', display: 'block' } };
+  const transition = new Function('xJ', 'ZK', 'Z$', 'setTimeout', 'window', `return (${source})`)({}, overlay, button, (callback, delay) => {
+    scheduled.push({ callback, delay });
+    return scheduled.length;
+  }, { matchMedia: () => ({ matches: false }) });
+
+  assert.doesNotThrow(() => transition());
+  assert.ok(classNames.has('luca-opening'), 'CSS reveal should start without Rive inputs');
+  assert.equal(overlay.style.pointerEvents, 'none');
+  assert.ok(scheduled.some(timer => timer.delay >= 850), 'fallback must eventually clear the intro');
+});
+
+test('reduced-motion dismissal does not leave the page inert for the normal transition duration', () => {
+  const match = riveRuntime.match(/function H\$\(\{initialInput:A,transitionInInput:Q,transitionOutInput:B\}=xJ\)\{[\s\S]*?\}var xU/);
+  assert.ok(match, 'page-transition function H$ must be present in the site runtime');
+  const source = match[0].replace(/\}var xU$/, '}');
+  const scheduled = [];
+  const overlay = { style: {}, classList: { add() {}, remove() {} } };
+  const button = { style: {} };
+  const transition = new Function('xJ', 'ZK', 'Z$', 'setTimeout', 'window', `return (${source})`)({}, overlay, button, (callback, delay) => {
+    scheduled.push({ callback, delay });
+    return scheduled.length;
+  }, { matchMedia: () => ({ matches: true }) });
+
+  transition();
+  assert.ok(scheduled.length > 0);
+  assert.ok(scheduled.every(timer => timer.delay <= 300), `reduced-motion timers should all be at most 300ms: ${scheduled.map(timer => timer.delay).join(', ')}`);
+});
+
+test('legacy-image filtering uses asset paths and ignores the legacy hostname', () => {
+  assert.ok(assetIdentity, 'missing the tested Luca asset-identity classifier');
+  const legacyHostLuca = {
+    currentSrc: 'https://lando-noris-neon.vercel.app/assets/luca-media/hero-portrait.webp',
+    alt: 'A guest enjoying an evening at Luca',
+    getAttribute: name => ({
+      src: '/assets/luca-media/hero-portrait.webp',
+      srcset: '/assets/luca-media/hero-portrait-mobile.webp 640w'
+    })[name] ?? null
+  };
+  const actualRacingAsset = {
+    currentSrc: 'https://cdn.example.test/assets/68d3ba846e593e52541fb7a8_Lando-6-on-track.webp',
+    alt: '',
+    getAttribute: () => null
+  };
+  const srcsetOnlyRacingAsset = {
+    currentSrc: '',
+    alt: '',
+    getAttribute: name => name === 'srcset'
+      ? 'https://cdn.example.test/assets/ln4-footer-logo-google.svg 1x'
+      : null
+  };
+
+  assert.equal(assetIdentity.isLegacyImage(legacyHostLuca, 'https://lando-noris-neon.vercel.app/'), false);
+  assert.equal(assetIdentity.isLegacyImage(actualRacingAsset, 'https://luca-accra-webara1.vercel.app/'), true);
+  assert.equal(assetIdentity.isLegacyImage(srcsetOnlyRacingAsset, 'https://luca-accra-webara1.vercel.app/'), true);
+  assert.match(html, /luca-asset-identity\.js/);
+  assert.equal((js.match(/isLegacyImage\(img\)/g) || []).length, 2);
+  assert.doesNotMatch(js, /\(img\.src\s*\|\|\s*['"]\s*\)\s*\+\s*['"]\s*['"]\s*\+\s*img\.alt/);
+});
+
+test('mobile intro has reachable enter and skip controls, keyboard dismissal, and a fail-open path', () => {
+  assert.match(html, /class="transition-w"/);
+  assert.match(html, /class="transition-btn"/);
+  assert.match(html, /id="luca-main"/);
+  assert.match(html, /<noscript><style>\.transition-w\{display:none!important\}<\/style><\/noscript>/);
+  assert.match(js, /function repairIntro\(\)/);
+  assert.match(introSource, /data-luca-intro-enter/);
+  assert.match(introSource, /data-luca-intro-skip/);
+  assert.match(introSource, /Escape/);
+  assert.match(introSource, /focus\(\{\s*preventScroll:\s*true\s*\}\)/);
+  assert.match(css, /html:not\(\.luca-site-ready\)\s+\.transition-w\s*\{[^}]*display:\s*none\s*!important/s);
+  assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*display:\s*flex\s*!important/s);
+  assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*background-color:\s*#4a2e20\s*!important/i);
+  assert.match(css, /\.transition-btn\s+\.btn-w[^}]*min-height:\s*48px/s);
+  assert.match(css, /\.luca-intro-skip[^}]*min-height:\s*48px/s);
+});
+
+test('intro controller waits for the real transition handler, traps focus, and restores the page on hide', () => {
+  assert.ok(introController, 'intro controller module is present');
+  const observers = [];
+  const makeNode = () => ({
+    attrs: new Map(), style: { display: 'flex', visibility: 'visible' }, inert: false, lastFocus: null, clicks: 0,
+    setAttribute(name, value) { this.attrs.set(name, String(value)); },
+    getAttribute(name) { return this.attrs.get(name) ?? null; },
+    hasAttribute(name) { return this.attrs.has(name); },
+    removeAttribute(name) { this.attrs.delete(name); },
+    focus(options) { this.lastFocus = options; document.activeElement = this; },
+    click() { this.clicks += 1; },
+    contains(node) { return node === enter || node === skip; },
+  });
+  const overlay = makeNode();
+  const wrapper = makeNode();
+  const page = makeNode();
+  const main = makeNode();
+  const enter = makeNode();
+  const skip = makeNode();
+  wrapper.querySelector = (selector) => selector === '[data-luca-intro-enter]' ? enter : selector === 'a' ? enter : selector === '[data-luca-intro-skip]' ? skip : null;
+  overlay.querySelector = (selector) => selector === '.transition-btn' ? wrapper : selector === '[data-luca-intro-enter]' ? enter : selector === '[data-luca-intro-skip]' ? skip : null;
+  const rootClasses = new Set();
+  const rafCallbacks = [];
+  const document = {
+    activeElement: null,
+    documentElement: { classList: { add(value) { rootClasses.add(value); } } },
+    querySelector(selector) { return ({ '.transition-w': overlay, '.page-w': page, '#luca-main': main, main })[selector] || null; },
+    addEventListener(type, handler) { if (type === 'keydown') this.keydown = handler; },
+    removeEventListener() {},
+  };
+  document.activeElement = makeNode();
+  const window = {
+    MutationObserver: class { constructor(callback) { this.callback = callback; observers.push(this); } observe() {} disconnect() {} },
+    getComputedStyle(node) { return node.style; },
+    requestAnimationFrame(callback) { rafCallbacks.push(callback); },
+  };
+  const controller = introController.init(document, window);
+  assert.ok(controller, 'controller initialises');
+  assert.equal(page.inert, false, 'page stays available until the original handler is registered');
+  assert.equal(rootClasses.has('luca-site-ready'), false);
+
+  wrapper.setAttribute('data-luca-transition-ready', 'true');
+  observers[0].callback();
+  assert.equal(rootClasses.has('luca-site-ready'), true);
+  assert.equal(page.inert, true);
+  assert.equal(page.getAttribute('aria-hidden'), 'true');
+  assert.equal(overlay.getAttribute('aria-modal'), 'true');
+  assert.equal(document.activeElement, skip);
+
+  let prevented = false;
+  document.keydown({ key: 'Tab', shiftKey: false, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(document.activeElement, enter);
+  document.keydown({ key: 'Tab', shiftKey: true, preventDefault() { prevented = true; } });
+  assert.equal(document.activeElement, skip);
+  document.keydown({ key: 'Escape', preventDefault() { prevented = true; } });
+  assert.equal(enter.clicks, 1, 'Escape invokes the existing enter action rather than a second dismissal path');
+
+  overlay.style.visibility = 'hidden';
+  observers[1].callback();
+  assert.equal(page.inert, false);
+  assert.equal(page.getAttribute('aria-hidden'), null);
+  assert.equal(overlay.getAttribute('aria-modal'), null);
+  assert.equal(document.activeElement, main);
+  assert.deepEqual(main.lastFocus, { preventScroll: true });
 });

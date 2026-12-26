@@ -216,3 +216,46 @@ canvas.gl, .gl-canvas, .gl-background, .gl-wrap { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .transition-w.luca-opening { animation-duration: 250ms; }
 }
+
+/* Fail open: the page remains usable unless the transition handler is ready. */
+html:not(.luca-site-ready) .transition-w { display: none !important; }
+html.luca-site-ready .transition-w { display: flex !important; background-color: #4a2e20 !important; }
+.transition-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 3;
+}
+.transition-btn .btn-w,
+.luca-intro-skip {
+  box-sizing: border-box;
+  min-width: 180px;
+  min-height: 48px;
+}
+.transition-btn .btn-w {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.luca-intro-skip {
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(16, 20, 0, .28);
+  font: inherit;
+  cursor: pointer;
+}
+.luca-intro-skip:focus-visible,
+.transition-btn .btn-w:focus-visible {
+  outline: 2px solid #d2ff00;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .transition-w.luca-opening {
+    animation: none;
+    transform: translate3d(0, -105%, 0);
+  }
+  .transition-w::before { transition: none; }
+}
