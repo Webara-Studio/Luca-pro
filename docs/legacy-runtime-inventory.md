@@ -46,12 +46,12 @@ The repository-level licence and owner-provided clearance are preserved. The inh
 
 ## Local verification and release boundary
 
-Local checks completed on 2026-12-27:
+Local checks completed on 2026-12-28:
 
 - `npm test`: 29 tests passed, 0 failed.
 - `node --check` passed for `js/luca-site-fix.js`, `js/luca-navigation-controller.js` and `js/lando.gold-v3.js`; `git diff --check` passed.
 - At 320, 390, 768 and 1280 CSS pixels, previous local browser checks found no document-level horizontal overflow. At 320/390px the menu open state, Escape close/focus return and section-link navigation were exercised; menu actions were at least 44px high.
-- At 390px, the corrected source renders one static Luca wordmark with computed cream ink (`rgb(239, 230, 210)`), one visible wordmark element, and matching viewport/document widths. A screenshot inspection confirmed the intro had cleared and the hero content was visible.
+- At 320px and 390px, the corrected source renders a single dark `#17231d` Luca wordmark and a portrait that fills its mobile frame without letterboxing; the 390px visual check found the subject clear and the text overlay unobstructed. The intro cleared and the hero content was visible.
 - The full-page 390px scroll found no visible inherited image candidates and no requests for the retired LN4 logo or filtered racing GL/Rive assets. Inherited CSS and JS files still load by design; see the dependency list above.
 
 These local source/render checks are distinct from production evidence. For each release, record the exact pushed commit, Vercel production deployment, canonical alias and live browser/network results separately. Preserve provenance and distinguish any owner/legal review from technical checks.

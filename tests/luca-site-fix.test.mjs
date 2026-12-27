@@ -295,7 +295,9 @@ test('Luca identity includes local favicon and app manifest rather than inherite
 
 test('mobile hero uses a single high-contrast Luca wordmark', () => {
   assert.match(html, /home-hero-tablet-text-w"><span class="luca-brand-mark luca-brand-mark-small"[^>]*>LUCA<\/span><\/div>/);
-  assert.match(css, /\.home-hero \.luca-brand-mark-small\s*\{[^}]*color:\s*#efe6d2/i);
+  assert.match(css, /\.home-hero \.luca-brand-mark-small\s*\{[^}]*color:\s*#17231d/i);
+  assert.match(css, /\.home-hero \.luca-hero-portrait img\s*\{\s*height:\s*84%;\s*max-width:\s*96vw/i, 'the mobile portrait should reduce the empty gap above its frame');
+  assert.match(css, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.home-hero \.luca-hero-portrait img\s*\{[^}]*object-fit:\s*cover/i, 'the portrait should fill its mobile frame without letterboxing');
 });
 
 test('canonical metadata and legacy-host redirect stay aligned', () => {
