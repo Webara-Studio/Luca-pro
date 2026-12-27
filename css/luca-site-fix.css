@@ -20,6 +20,16 @@
 
 /* Luca-specific repair layer over the inherited site layout. */
 .luca-no-racing { display: none !important; }
+.is-footer .footer-marquee { display: none !important; }
+
+/* Hide exported racing artwork before enhancement and on script-disabled visits. */
+img[src*="lando" i], img[srcset*="lando" i], img[alt*="lando" i],
+img[src*="norris" i], img[srcset*="norris" i], img[alt*="norris" i],
+img[src*="ln4" i], img[srcset*="ln4" i],
+img[src*="ln-" i], img[srcset*="ln-" i],
+img[src*="helm" i], img[srcset*="helm" i], img[alt*="helmet" i] {
+  display: none !important;
+}
 
 .luca-brand-mark {
   display: inline-flex;
@@ -78,8 +88,9 @@
 .home-hero .home-hero-next-race-row.is-2 { justify-content: center; }
 .home-hero .home-hero-next-race-row.is-2 .eyebrow-w { padding: .55rem .85rem; border-radius: 999px; background: rgba(247,240,226,.8); }
 .home-hero .home-hero-tablet-text-w img { display: none !important; }
-.home-hero .home-hero-tablet-text-w::after {
-  content: 'LUCA'; display: block; color: #17231d;
+.home-hero .home-hero-tablet-text-w::after { content: none !important; }
+.home-hero .luca-brand-mark-small {
+  display: block; color: #efe6d2;
   font: 800 clamp(2.4rem, 8vw, 7rem)/.9 Georgia, 'Times New Roman', serif;
   letter-spacing: .16em; text-align: center;
 }
@@ -138,6 +149,29 @@ canvas.gl, .gl-canvas, .gl-background, .gl-wrap { display: none !important; }
 .luca-hero-copy .luca-hero-kicker { color: #c1a06a; }
 .home-hero .home-hero-next-race-row.is-2 .eyebrow-w { color: #17231d; background: #f7f0e2; }
 .home-hero .home-hero-next-race-row.is-2 .text-eyebrow { color: #17231d !important; }
+
+/* The page moves between cream and forest backgrounds; keep ink contrast adaptive. */
+.impact-content-w.is-home .text-impact-lg-mona,
+.impact-content-w.is-home .text-impact-lg-mona * {
+  color: #17231d !important;
+  font-weight: 500;
+  line-height: 1.05;
+}
+.impact-content-w.is-home .text-eyebrow,
+.impact-content-w.is-home .text-eyebrow * {
+  color: #5b554a !important;
+  font-size: clamp(12px, 1.3vw, 14px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+html[data-luca-impact-ink="light"] .impact-content-w.is-home .text-impact-lg-mona,
+html[data-luca-impact-ink="light"] .impact-content-w.is-home .text-impact-lg-mona * {
+  color: #efe6d2 !important;
+}
+html[data-luca-impact-ink="light"] .impact-content-w.is-home .text-eyebrow,
+html[data-luca-impact-ink="light"] .impact-content-w.is-home .text-eyebrow * {
+  color: #e5bd7d !important;
+}
 .luca-values-copy { color: #f7f0e2; }
 .luca-table-feature { color: #17231d; }
 .luca-table-feature .text-body-reg-mona,
@@ -166,6 +200,20 @@ canvas.gl, .gl-canvas, .gl-background, .gl-wrap { display: none !important; }
 .is-footer .text-body-reg-mona, .is-footer .text-eyebrow { color: #f7f0e2 !important; }
 .is-footer a { text-decoration-thickness: .08em; text-underline-offset: .2em; }
 :where(a,button,[role="button"]):focus-visible { outline: 3px solid #c1a06a !important; outline-offset: 4px; }
+[data-nav-ham] { box-sizing: border-box; min-width: 44px !important; min-height: 44px !important; }
+.nav-menu-link-w { min-height: 44px; }
+.nav-menu-social-w { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.luca-menu-enquiry, .luca-menu-social-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 14px;
+  color: inherit;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.luca-menu-enquiry { border: 1px solid currentColor; border-radius: 999px; }
 .luca-hero-copy a:hover, .luca-hero-copy a:focus-visible { background: #c1a06a; color: #0d1511; }
 
 /* Responsive layout: keep the pinned story and swipe galleries interactive. */

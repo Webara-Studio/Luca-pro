@@ -2,10 +2,12 @@
 
 A hospitality website for Luca, an Afro-Latin speakeasy, lounge and kitchen in Accra. The experience pairs restaurant storytelling and venue photography with a responsive dish gallery, brand styling and motion-led interactions.
 
+**Source repository:** [Webara-Studio/Luca-pro](https://github.com/Webara-Studio/Luca-pro).
+
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 # Open http://localhost:5173
 ```
@@ -29,13 +31,19 @@ The development server is provided by `sirv` and serves the project from its roo
 
 Some supporting fonts, images and runtime resources are served from their configured public CDNs. The site also uses local assets; check the browser network panel when diagnosing a missing image or animation.
 
+## Legacy runtime boundary
+
+The page retains selected Webflow-exported runtime files and selectors because the interactive layout still depends on them. The audit, retained dependencies, removed inactive files and remaining inherited identifiers are recorded in [`docs/legacy-runtime-inventory.md`](docs/legacy-runtime-inventory.md). The legacy Vercel hostname is kept as an inbound redirect only; it is not a customer-facing outbound link.
+
 ## Checks
 
-Run the Luca-specific regression tests with:
+Run the Luca-specific regression suite with:
 
 ```bash
-node --test tests/*.test.mjs
+npm test
 ```
+
+This invokes `node --test tests/*.test.mjs`.
 
 ## Deployment
 

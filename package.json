@@ -1,10 +1,11 @@
 {
-  "name": "landonorris-mirror",
+  "name": "luca-accra-site",
   "private": true,
   "version": "0.0.0",
   "scripts": {
     "dev": "sirv . --port 5173 --host --single --dev --no-clear",
-    "start": "sirv . --port 5173 --host --single"
+    "start": "sirv . --port 5173 --host --single",
+    "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "sirv-cli": "^2.0.2"

@@ -52,6 +52,35 @@
     });
   }
 
+  function repairImpactTextContrast() {
+    const normalise = value => {
+      const channels = value.match(/rgba?\(([^)]+)\)/i)?.[1]?.split(/[\s,/]+/).filter(Boolean).slice(0, 3).map(Number);
+      if (!channels || channels.length !== 3 || channels.some(channel => !Number.isFinite(channel))) return null;
+      return channels.map(channel => channel / 255 <= 0.04045
+        ? channel / 255 / 12.92
+        : ((channel / 255 + 0.055) / 1.055) ** 2.4);
+    };
+    const luminance = channels => .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+    const inkLuminance = hex => luminance(hex.match(/../g).map(channel => parseInt(channel, 16)).map(channel => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    }));
+    const darkInk = inkLuminance('17231d');
+    const lightInk = inkLuminance('efe6d2');
+    const contrast = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    const update = () => {
+      const background = normalise(getComputedStyle(document.body).backgroundColor);
+      if (!background) return;
+      const surface = luminance(background);
+      const ink = contrast(darkInk, surface) >= contrast(lightInk, surface) ? 'dark' : 'light';
+      if (document.documentElement.dataset.lucaImpactInk !== ink) {
+        document.documentElement.dataset.lucaImpactInk = ink;
+      }
+    };
+    update();
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+  }
+
   function repairBrand() {
     const brandTitle = 'Luca — Afro-Latin Speakeasy · Accra';
     document.title = brandTitle;
@@ -62,14 +91,6 @@
     const titleNode = document.querySelector('title');
     if (titleNode) titleNode.textContent = brandTitle;
     new MutationObserver(enforceTitle).observe(document.head, { childList: true, subtree: true, characterData: true });
-    document.querySelectorAll('a[href="#reserve"], a[title*="Reserve" i]').forEach(a => {
-      a.href = 'https://www.instagram.com/luca.accra/';
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.setAttribute('aria-label', 'Ask Luca about a table on Instagram');
-      a.querySelectorAll('.btn-text, [split-text]').forEach(el => { el.textContent = 'ASK ABOUT A TABLE'; });
-      if (!a.querySelector('.btn-text, [split-text]')) a.textContent = 'ASK ABOUT A TABLE';
-    });
     document.querySelectorAll('meta[property="og:image"], meta[property="twitter:image"]').forEach(meta => meta.content = new URL(media + 'lounge-atmosphere.webp', location.href).href);
     const brand = document.querySelector('[data-nav-group="brand"]');
     if (brand) {
@@ -98,6 +119,10 @@
       ];
       setImage(img, ...picks[i % picks.length]);
     });
+    const socialLinks = document.querySelector('.nav-menu-social-w');
+    if (socialLinks) {
+      socialLinks.innerHTML = '<a class="luca-menu-enquiry" href="https://www.instagram.com/luca.accra/" target="_blank" rel="noopener noreferrer">Ask about a table</a><a class="luca-menu-social-link" href="https://www.instagram.com/luca.accra/" target="_blank" rel="noopener noreferrer" aria-label="Luca on Instagram">Instagram</a>';
+    }
   }
 
   function repairStory() {
@@ -183,15 +208,24 @@
       const wrapper = img.closest('.footer-marquee-logo-w, .marquee-signature-w, .nav-menu-img-w, .horizontal-item-img-w');
       if (wrapper && !wrapper.closest('.is-horizontal-track')) wrapper.classList.add('luca-no-racing');
       else if (!wrapper) img.classList.add('luca-no-racing');
+      img.closest('picture')?.querySelectorAll('source').forEach(source => {
+        source.removeAttribute('srcset');
+        source.removeAttribute('src');
+      });
+      img.removeAttribute('srcset');
+      img.removeAttribute('sizes');
+      img.removeAttribute('src');
+      img.alt = '';
     });
     document.querySelectorAll('[title*="Lando" i]').forEach(el => el.removeAttribute('title'));
     document.querySelectorAll('a[href="/calendar"],a[href="/on-track"],a[href="/off-track"],a[href="/partnerships"]').forEach(a => {
       const text = (a.innerText || '').toLowerCase();
       if (text.includes('event') || text.includes('what') || text.includes('tonight')) a.href = '#luca-nights';
-      else if (text.includes('food') || text.includes('feeling') || text.includes('luca')) a.href = '#luca-table';
+      else if (text.includes('food')) a.href = '#luca-table';
+      else if (text.includes('feeling') || text.includes('luca')) a.href = '#luca-feeling';
       else a.href = '#luca-nights';
     });
-    document.querySelector('.is-otot-home')?.setAttribute('id', 'luca-nights');
+    document.querySelector('.is-otot-home')?.setAttribute('id', 'luca-feeling');
     document.querySelector('.is-lando-exe')?.setAttribute('id', 'luca-table');
   }
 
@@ -201,12 +235,20 @@
     return controller.init(document, window);
   }
 
+  function repairNavigation() {
+    const controller = window.LucaNavigationController;
+    if (!controller || typeof controller.init !== 'function') return null;
+    return controller.init(document, window);
+  }
+
   function init() {
     repairHero();
+    repairImpactTextContrast();
     repairBrand();
     repairStory();
     repairExperienceSections();
     removeRacingResidue();
+    repairNavigation();
     document.querySelectorAll('.otot-home-text-w, .otot-home-p-w, .horizontal-item-text-w, .horizontal-item-content-w').forEach(el => el.classList.add('luca-readable-panel'));
     repairIntro();
   }

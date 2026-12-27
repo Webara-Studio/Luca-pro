@@ -16,6 +16,8 @@ const assetIdentity = existsSync(assetIdentityPath) ? require(assetIdentityPath)
 const introControllerPath = join(root, 'js/luca-intro-controller.js');
 const introController = existsSync(introControllerPath) ? require(introControllerPath) : null;
 const introSource = existsSync(introControllerPath) ? readFileSync(introControllerPath, 'utf8') : '';
+const navigationControllerPath = join(root, 'js/luca-navigation-controller.js');
+const navigationController = existsSync(navigationControllerPath) ? require(navigationControllerPath) : null;
 
 test('native Luca Rive assets are loaded by the site runtime and used in Luca sections', () => {
   for (const [file, artboard, machine] of [
@@ -38,14 +40,15 @@ test('site loads the Luca repair layer after existing site scripts', () => {
   assert.match(html, /luca-site-fix\.css/);
   assert.match(html, /luca-site-fix\.js/);
   assert.match(html, /luca-intro-controller\.js/);
+  assert.match(html, /luca-navigation-controller\.js/);
   assert.match(riveRuntime, /data-luca-transition-ready/);
 });
 
 test('hero uses the approved Luca portrait, with a reduced mobile derivative', () => {
   assert.match(js, /hero-portrait\.webp/);
   assert.match(js, /hero-portrait-mobile\.webp/);
-  assert.match(js, /ASK ABOUT A TABLE/);
-  assert.match(js, /a\[href=\\?"#reserve/);
+  assert.match(html, /Ask about a table/i);
+  assert.match(html, /href="https:\/\/www\.instagram\.com\/luca\.accra\/"/);
   assert.match(js, /instagram\.com\/luca\.accra/);
   assert.match(js, /fetchPriority\s*=\s*['"]high['"]/);
   assert.match(css, /\.luca-hero-portrait/);
@@ -58,10 +61,49 @@ test('all horizontal story images are Luca photography with meaningful alt text'
   }
 });
 
+test('impact copy keeps readable ink as the page transitions between cream and forest surfaces', () => {
+  const luminance = hex => {
+    const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255).map(value =>
+      value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    );
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const contrast = (a, b) => {
+    const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+
+  assert.match(css, /\.impact-content-w\.is-home \.text-impact-lg-mona/);
+  assert.match(css, /\.impact-content-w\.is-home \.text-eyebrow/);
+  assert.match(css, /html\[data-luca-impact-ink="light"\][\s\S]*?#efe6d2/i);
+  assert.match(js, /repairImpactTextContrast/);
+  assert.match(js, /MutationObserver/);
+  assert.ok(contrast('#17231d', '#f4f4ed') >= 4.5, 'forest ink must contrast with the observed cream surface');
+  assert.ok(contrast('#efe6d2', '#17231d') >= 4.5, 'cream ink must contrast with the observed forest surface');
+  assert.ok(contrast('#5b554a', '#f4f4ed') >= 4.5, 'the eyebrow taupe must remain readable on cream');
+  assert.ok(contrast('#e5bd7d', '#17231d') >= 4.5, 'the eyebrow gold must remain readable on forest');
+  assert.match(css, /font-size:\s*clamp\(12px,\s*1\.3vw,\s*14px\)/);
+});
+
+test('legacy image cleanup releases stale racing sources after replacement', () => {
+  const cleanup = js.slice(js.indexOf('function removeRacingResidue()'), js.indexOf('function repairIntro()'));
+  assert.match(cleanup, /removeAttribute\(['"]srcset['"]\)/);
+  assert.match(cleanup, /removeAttribute\(['"]src['"]\)/);
+  assert.match(cleanup, /picture/);
+});
+
 test('the former racing identity and sponsor marks are suppressed', () => {
   assert.match(js, /Luca/);
   assert.match(css, /\.luca-brand-mark/);
   assert.match(css, /\.luca-no-racing/);
+  assert.match(css, /\.is-footer\s+\.footer-marquee\s*\{[^}]*display:\s*none\s*!important/s);
+});
+
+test('script-disabled visits hide inherited racing imagery before Luca repairs can run', () => {
+  for (const token of ['lando', 'norris', 'ln4', 'ln-', 'helm']) {
+    assert.match(css, new RegExp(`img\\[src\\*="${token}" i\\]`), `CSS must suppress legacy image path token ${token}`);
+  }
+  assert.match(css, /img\[alt\*="lando" i\]/);
 });
 
 test('mobile layout preserves interactions, touch targets, and safe-area spacing', () => {
@@ -71,6 +113,137 @@ test('mobile layout preserves interactions, touch targets, and safe-area spacing
   assert.match(css, /\.is-otot-home[^}]*overflow-x:\s*auto/s);
   assert.match(css, /luca-ticker/);
 });
+
+test('navigation and enquiry links use real Luca destinations with visible mobile targets', () => {
+  assert.doesNotMatch(html, /href="#(?:reserve|menu)"/i);
+  assert.match(html, /href="https:\/\/www\.instagram\.com\/luca\.accra\/"/);
+  assert.equal((html.match(/id="luca-nights"/g) || []).length, 1, 'luca-nights must be a unique anchor target');
+  assert.match(html, /href="#luca-feeling"/);
+  assert.match(js, /setAttribute\(['"]id['"],\s*['"]luca-feeling['"]\)/);
+  assert.match(html, /href="#luca-table"/);
+  const foodLink = html.match(/<a[^>]*href="#luca-table"[^>]*>[\s\S]*?Food &amp; drink[\s\S]*?<\/a>/);
+  assert.ok(foodLink, 'mobile Food & drink link should target the Luca table section');
+  assert.doesNotMatch(foodLink[0], /\bdisplay-none\b/);
+  assert.match(html, /id="luca-navigation"/);
+  assert.match(html, /aria-controls="luca-navigation"/);
+  assert.match(css, /\[data-nav-ham\][^}]*min-width:\s*44px/s);
+  assert.match(css, /\[data-nav-ham\][^}]*min-height:\s*44px/s);
+});
+
+test('footer enquiry links have truthful Luca destinations rather than placeholder legal routes', () => {
+  const footer = html.slice(html.lastIndexOf('class="footer-legal-links-w"'));
+  assert.ok(footer.length > 0);
+  assert.doesNotMatch(footer, /href="\/legal\/(?:privacy-policy|terms-conditions)"/);
+  assert.match(footer, /href="https:\/\/www\.instagram\.com\/luca\.accra\/"[^>]*>[\s\S]{0,300}Ask about a table/);
+});
+
+test('mobile menu links and the Instagram enquiry control have readable touch targets without duplicate social links', () => {
+  assert.match(js, /socialLinks\.innerHTML[\s\S]*?luca-menu-enquiry/);
+  assert.match(css, /\.nav-menu-link-w\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.luca-menu-enquiry,\s*\.luca-menu-social-link\s*\{[^}]*min-height:\s*44px/);
+});
+
+test('retired LN4 logo and helmet-mask sources are not directly requested by markup', () => {
+  const retiredAssets = [
+    'ln4-hw-signature2.svg',
+    'ln4-LN-logo-svg.svg',
+    'ln4-footer-mask-desktop.svg',
+    'ln4-footer-mask-mobile.svg',
+    'ln4-2-helm-mask-fill.svg',
+    'ln4-helm-mob-refactor-lime-fill.svg',
+    'ln4-lando-norris-text-mobile.svg',
+    'ln-favicon.png',
+    'ln-webclip.png'
+  ];
+  for (const asset of retiredAssets) {
+    assert.equal(html.includes(asset), false, `${asset} must not remain as a markup/CSS request`);
+  }
+  assert.equal(/data-rive-file="(?:reef|circuits|signature)"/.test(html), false, 'inherited racing Rive mounts must be inactive in the source markup');
+});
+
+test('inherited racing Rives are excluded from page mounts and the preload map', () => {
+  for (const id of ['signature', 'circuits', 'reef', 'phrases']) {
+    assert.equal(html.includes(`data-rive-file="${id}"`), false, `${id} must not be mounted as a Rive file`);
+    assert.equal(riveRuntime.includes(`${id}:"${id}.riv"`), false, `${id} must not be preloaded`);
+  }
+  assert.equal(/<canvas[^>]*data-rive-object[^>]*data-luca-suppressed-rive=/.test(html), false, 'retired canvas mounts must not be picked up by generic animation handlers');
+  assert.match(riveRuntime, /function S1\(\)\{B4\(\),C4\(\)\}/, 'only Luca scene and button Rives are initialised');
+});
+
+test('mobile navigation controller closes on Escape and reaches an activated anchor', () => {
+  assert.ok(navigationController, 'navigation controller module is present');
+  const listeners = {};
+  let historyPath = '';
+  let scrollOptions = null;
+  let focusCount = 0;
+  const attrs = new Map([['aria-expanded', 'false']]);
+  const button = {
+    nodeType: 1,
+    clicks: 0,
+    closest(selector) { return selector === '[data-nav-ham]' ? this : null; },
+    setAttribute(name, value) { attrs.set(name, String(value)); },
+    getAttribute(name) { return attrs.get(name) ?? null; },
+    hasAttribute(name) { return attrs.has(name); },
+    click() {
+      this.clicks += 1;
+      listeners.click?.({ target: this, preventDefault() {}, stopPropagation() {} });
+    },
+    focus() { focusCount += 1; }
+  };
+  const link = {
+    nodeType: 1,
+    getAttribute(name) { return name === 'href' ? '#luca-nights' : null; },
+    closest(selector) { return selector === 'a[href^="#"]' ? this : null; }
+  };
+  const menu = { id: 'luca-navigation', contains(node) { return node === link; } };
+  const target = {
+    hasAttribute() { return true; },
+    scrollIntoView(options) { scrollOptions = options; },
+    focus() {}
+  };
+  const document = {
+    querySelector(selector) { return selector === '[data-nav-ham]' ? button : selector === '.nav-menu-w' ? menu : null; },
+    getElementById(id) { return id === 'luca-nights' ? target : null; },
+    addEventListener(type, handler) { listeners[type] = handler; },
+    removeEventListener() {}
+  };
+  const window = {
+    location: { hash: '' },
+    history: { pushState(_state, _title, path) { historyPath = path; } },
+    matchMedia() { return { matches: true }; },
+    setTimeout(callback) { callback(); return 1; },
+    lenisStart() {}
+  };
+
+  navigationController.init(document, window);
+  listeners.click({ target: button, preventDefault() {}, stopPropagation() {} });
+  assert.equal(button.getAttribute('aria-expanded'), 'true', 'the native menu control exposes its open state');
+  let prevented = false;
+  listeners.click({ target: link, preventDefault() { prevented = true; }, stopPropagation() {} });
+  assert.equal(prevented, true);
+  assert.equal(button.clicks, 1, 'activating a menu anchor closes the menu');
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(focusCount, 1, 'anchor activation restores focus before scrolling to its target');
+  assert.equal(historyPath, '#luca-nights');
+  assert.deepEqual(scrollOptions, { behavior: 'auto', block: 'start' });
+
+  listeners.click({ target: button, preventDefault() {}, stopPropagation() {} });
+  listeners.keydown({ key: 'Escape', preventDefault() {} });
+  assert.equal(button.clicks, 2, 'Escape uses the existing menu toggle');
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(focusCount, 2, 'Escape restores focus to the menu button');
+});
+
+test('inherited GL and LN4 logo loads are gated without removing Luca page transitions', () => {
+  assert.match(html, /data-luca-disable-inherited-gl/);
+  assert.match(riveRuntime, /if\(!document\.documentElement\.hasAttribute\("data-luca-disable-inherited-gl"\)&&eR\.isWebGL2Available\(\)\)bI=new RQ/);
+  assert.doesNotMatch(html, /data-rive-ln4/);
+  assert.doesNotMatch(riveRuntime, /logo:"ln4\.riv"/);
+  assert.match(riveRuntime, /function BL\(\)/);
+  assert.match(riveRuntime, /new xU\.default\.Rive\(\{src:cj,canvas:IZ,artboard:"page-transition"/);
+  assert.match(riveRuntime, /function nR\(\)\{let A=\(\)=>\{let Q=document\.querySelectorAll\("canvas\[data-rive-ln4\]"\);if\(Q\.length===0\)return;if\(!DB\.logo\)/);
+});
+
 test('brand text has contrast backing on photo-led sections and strong palette colors', () => {
   assert.match(css, /luca-readable-panel/);
   assert.match(css, /text-shadow/);
@@ -80,6 +253,49 @@ test('brand text has contrast backing on photo-led sections and strong palette c
 test('the Luca photo treatment remains responsive and respects reduced motion', () => {
   assert.match(css, /@media\s*\(max-width:/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('Luca project metadata and source links are canonical, inactive inherited bundles are removed, and the remaining runtime is documented', () => {
+  const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  const inventory = readFileSync(join(root, 'docs/legacy-runtime-inventory.md'), 'utf8');
+  assert.equal(packageJson.name, 'luca-accra-site');
+  assert.match(readme, /github\.com\/Webara-Studio\/Luca-pro/);
+  assert.match(readme, /legacy runtime/i);
+  assert.match(readme, /docs\/legacy-runtime-inventory\.md/);
+  assert.doesNotMatch(html, /title="Lando Home"/);
+  assert.doesNotMatch(html, /href="\/(?:on-track|off-track|partnerships|calendar)(?:["?#])/);
+  assert.doesNotMatch(html, /js\/lando\.offbrand\.js|js\/lando-by-OFF-BRAND\.js|css\/lando-offbrand\.shared\.4f53262f0\.css/);
+  assert.match(html, /href="#luca-nights"/);
+  assert.match(html, /id="luca-nights"/);
+  assert.match(html, /href="#luca-table"/);
+  assert.match(html, /id="luca-table"/);
+  assert.match(html, /js\/lando\.gold-v3\.js/);
+  assert.match(inventory, /Preserved active legacy runtime dependencies/);
+  assert.match(inventory, /rive\/ln4\.riv/);
+  for (const file of ['js/lando.offbrand.js', 'js/lando-by-OFF-BRAND.js', 'css/lando-offbrand.shared.4f53262f0.css']) {
+    assert.equal(existsSync(join(root, file)), false, `inactive legacy file should be removed: ${file}`);
+  }
+  assert.equal(existsSync(join(root, 'rive/ln4.riv')), false, 'the unused racing logo Rive file should be removed with its preload map');
+});
+
+test('Luca identity includes local favicon and app manifest rather than inherited marks', () => {
+  const manifestPath = join(root, 'site.webmanifest');
+  const faviconPath = join(root, 'assets/luca-favicon.svg');
+  assert.ok(existsSync(manifestPath), 'site manifest must exist');
+  assert.ok(existsSync(faviconPath), 'local Luca favicon must exist');
+  assert.match(html, /<link rel="icon" href="\/assets\/luca-favicon\.svg"/);
+  assert.match(html, /<link rel="manifest" href="\/site\.webmanifest"/);
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  assert.equal(manifest.name, 'Luca — Afro-Latin Speakeasy · Accra');
+  assert.equal(manifest.short_name, 'Luca');
+  assert.equal(manifest.icons[0].src, '/assets/luca-favicon.svg');
+  assert.doesNotMatch(html, /(?:favicon|webclip)[^\"']*lando|(?:favicon|webclip)[^\"']*norris/i);
+});
+
+test('mobile hero uses a single high-contrast Luca wordmark', () => {
+  assert.match(html, /home-hero-tablet-text-w"><span class="luca-brand-mark luca-brand-mark-small"[^>]*>LUCA<\/span><\/div>/);
+  assert.match(css, /\.home-hero \.luca-brand-mark-small\s*\{[^}]*color:\s*#efe6d2/i);
 });
 
 test('canonical metadata and legacy-host redirect stay aligned', () => {
@@ -165,10 +381,16 @@ test('legacy-image filtering uses asset paths and ignores the legacy hostname', 
       ? 'https://cdn.example.test/assets/ln4-footer-logo-google.svg 1x'
       : null
   };
+  const legacyHelmetAsset = {
+    currentSrc: 'https://cdn.example.test/assets/ln-360-helm-1.webp',
+    alt: '',
+    getAttribute: name => name === 'src' ? '/assets/ln-360-helm-1.webp' : null
+  };
 
   assert.equal(assetIdentity.isLegacyImage(legacyHostLuca, 'https://lando-noris-neon.vercel.app/'), false);
   assert.equal(assetIdentity.isLegacyImage(actualRacingAsset, 'https://luca-accra-webara1.vercel.app/'), true);
   assert.equal(assetIdentity.isLegacyImage(srcsetOnlyRacingAsset, 'https://luca-accra-webara1.vercel.app/'), true);
+  assert.equal(assetIdentity.isLegacyImage(legacyHelmetAsset, 'https://luca-accra-webara1.vercel.app/'), true, 'the legacy `ln-360-helm` footer image must be classified by path');
   assert.match(html, /luca-asset-identity\.js/);
   assert.equal((js.match(/isLegacyImage\(img\)/g) || []).length, 2);
   assert.doesNotMatch(js, /\(img\.src\s*\|\|\s*['"]\s*\)\s*\+\s*['"]\s*['"]\s*\+\s*img\.alt/);

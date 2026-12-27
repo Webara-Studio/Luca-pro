@@ -5,7 +5,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
-  const racingIdentity = /lando|norris|ln4|monster|hilton|ralph|google|tumi|quadrant|android|ps4/i;
+  const racingIdentity = /lando|norris|ln4|ln-360-helm|monster|hilton|ralph|google|tumi|quadrant|android|ps4/i;
 
   function isLegacyImage(image, baseUrl) {
     if (!image) return false;

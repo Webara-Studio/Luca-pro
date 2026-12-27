@@ -1,0 +1,17 @@
+{
+  "name": "Luca — Afro-Latin Speakeasy · Accra",
+  "short_name": "Luca",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17231d",
+  "theme_color": "#17231d",
+  "icons": [
+    {
+      "src": "/assets/luca-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
