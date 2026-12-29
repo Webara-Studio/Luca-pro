@@ -85,6 +85,30 @@ test('impact copy keeps readable ink as the page transitions between cream and f
   assert.match(css, /font-size:\s*clamp\(12px,\s*1\.3vw,\s*14px\)/);
 });
 
+test('photo-story adds concise image-side copy and switches ink with the moving page surface', () => {
+  for (const copy of [
+    'Warm light. One more song.',
+    'One good pour. Stay a while.',
+    'Care in every plate.',
+    'Smoke, bold flavour, sharing plates.',
+    'Room for all your people.',
+    'Raise a glass. Stay a little longer.'
+  ]) assert.ok(js.includes(copy), `missing Luca photo-story copy: ${copy}`);
+  assert.match(js, /luca-story-caption/);
+  assert.match(html, /text-eyebrow">In the kitchen/);
+  assert.doesNotMatch(html, /Cocktails, thoughtfully made/);
+  assert.match(css, /\.luca-story-caption/);
+  assert.match(css, /font-size:\s*clamp\(13px,\s*\.8vw\s*\+\s*9px,\s*16px\)/);
+  assert.match(css, /@media \(max-width:\s*640px\)[\s\S]*?font-size:\s*clamp\(13px,\s*3\.8vw,\s*15px\)/);
+  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.luca-story-caption\s*\{\s*transition:\s*none/);
+  assert.match(css, /html\[data-luca-impact-ink="dark"\][\s\S]*?\.is-horizontal-track[\s\S]*?\.horizontal-item-text/);
+  assert.match(css, /html\[data-luca-impact-ink="light"\][\s\S]*?\.is-horizontal-track[\s\S]*?\.horizontal-item-text/);
+  assert.match(css, /html\[data-luca-impact-ink="dark"\][\s\S]*?\.luca-readable-panel/);
+  assert.match(css, /html\[data-luca-impact-ink="light"\][\s\S]*?\.luca-readable-panel/);
+  assert.match(css, /html\[data-luca-impact-ink="dark"\][\s\S]*?\.luca-story-caption/);
+  assert.match(css, /html\[data-luca-impact-ink="light"\][\s\S]*?\.luca-story-caption/);
+});
+
 test('legacy image cleanup releases stale racing sources after replacement', () => {
   const cleanup = js.slice(js.indexOf('function removeRacingResidue()'), js.indexOf('function repairIntro()'));
   assert.match(cleanup, /removeAttribute\(['"]srcset['"]\)/);

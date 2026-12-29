@@ -131,6 +131,23 @@
       const [file, alt] = storyPhotos[i % storyPhotos.length];
       setImage(img, file, alt);
     });
+    const storyNotes = [
+      ['.horizontal-item-w.is-home-1', 'Warm light. One more song.'],
+      ['.horizontal-item-w.is-home-2', 'One good pour. Stay a while.'],
+      ['.horizontal-item-w.is-home-4', 'Care in every plate.'],
+      ['.horizontal-item-w.is-5', 'Smoke, bold flavour, sharing plates.'],
+      ['.horizontal-item-w.is-home-6', 'Room for all your people.'],
+      ['.horizontal-item-w.is-home-7', 'Raise a glass. Stay a little longer.']
+    ];
+    const story = document.querySelector('#luca-nights');
+    storyNotes.forEach(([selector, text]) => {
+      const layout = story?.querySelector(selector)?.querySelector('.horizontal-item-layout');
+      if (!layout || layout.querySelector('.luca-story-caption')) return;
+      const caption = document.createElement('p');
+      caption.className = 'luca-story-caption';
+      caption.textContent = text;
+      layout.append(caption);
+    });
     document.querySelectorAll('.is-otot-home img, .is-otot-end img').forEach((img, i) => {
       const images = [
         ['guest-portrait-alt.webp', 'A guest smiling in Luca’s warm evening light'],
