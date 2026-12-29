@@ -21,6 +21,7 @@ The development server is provided by `sirv` and serves the project from its roo
 | `index.html` | Main Luca landing page and page metadata |
 | `assets/luca-media/` | Venue, food, drinks and atmosphere photography |
 | `assets/luca-dishes/` | Dish-gallery images and gallery manifest |
+| `assets/luca-menus/` | User-supplied food and drinks menu PDFs, preserved unchanged |
 | `css/luca-brand-theme.css` | Luca brand colours and visual theme |
 | `css/luca-dish-gallery.css` | Responsive dish-gallery styling |
 | `css/luca-site-fix.css` | Responsive layout and interaction refinements |

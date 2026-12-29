@@ -266,7 +266,7 @@ test('Luca project metadata and source links are canonical, inactive inherited b
   assert.doesNotMatch(html, /title="Lando Home"/);
   assert.doesNotMatch(html, /href="\/(?:on-track|off-track|partnerships|calendar)(?:["?#])/);
   assert.doesNotMatch(html, /js\/lando\.offbrand\.js|js\/lando-by-OFF-BRAND\.js|css\/lando-offbrand\.shared\.4f53262f0\.css/);
-  assert.match(html, /href="#luca-nights"/);
+  assert.match(html, /href="#luca-weekly-events"/);
   assert.match(html, /id="luca-nights"/);
   assert.match(html, /href="#luca-table"/);
   assert.match(html, /id="luca-table"/);
@@ -483,4 +483,82 @@ test('intro controller waits for the real transition handler, traps focus, and r
   assert.equal(overlay.getAttribute('aria-modal'), null);
   assert.equal(document.activeElement, main);
   assert.deepEqual(main.lastFocus, { preventScroll: true });
+});
+
+test('weekly Luca guide reflects the supplied event poster and verified visit routes', () => {
+  const section = html.match(/<section\b(?=[^>]*id="luca-weekly-events")[\s\S]*?<\/section>/i)?.[0] ?? '';
+  assert.ok(section, 'weekly Luca guide should be present in page markup');
+  const sectionText = section.toLowerCase();
+  for (const phrase of [
+    'Tuesday', 'A Little More Jazz', 'jazz', 'mezcal', 'cigars',
+    'Wednesday', 'Latin Night', 'salsa', 'bachata', 'GQOM',
+    'Thursday', 'Luca Social', 'vinyl sessions',
+    'Friday', 'Dusk', 'live percussion', 'amapiano',
+    'Saturday', 'Casa Luca', 'Afro/deep house',
+    'Sunday', 'Soleil', 'The Supper Club', 'Long lunches', 'supper later',
+    'Afrikiko Leisure Centre', 'Liberation Road', 'Kanda', 'Accra',
+    'Closed Monday', 'Tuesday–Sunday', '6:00 PM till late'
+  ]) assert.ok(sectionText.includes(phrase.toLowerCase()), `weekly guide is missing ${phrase}`);
+  assert.match(section, /href="https:\/\/cleochuslifestyle\.com\/luca#reserve"/);
+  assert.match(section, /href="https:\/\/wa\.me\/233596856960\?text=/);
+  assert.match(js, /wa\.me\/233596856960\?text=/);
+  assert.doesNotMatch(section + js, /233555555580/, 'do not ship the inherited placeholder WhatsApp number');
+  assert.match(section, /href="https:\/\/maps\.google\.com\/\?q=Afrikiko/);
+  assert.doesNotMatch(section, /8:00\s*PM/i, 'do not retain the superseded opening time');
+  assert.match(html, /href="#luca-weekly-events"[^>]*>[\s\S]*?Events/i);
+});
+
+test('food and drinks menu downloads point to the supplied PDFs and disclose their price basis', () => {
+  assert.match(html, /href="#luca-menu-downloads"/);
+  assert.match(html, /id="luca-menu-downloads"/);
+  assert.match(js, /repairMenuDownloads\(\);/);
+  assert.match(js, /function repairMenuDownloads\(\)[\s\S]*?window\.scrollTo/);
+  assert.match(js, /behavior: 'instant'/);
+  assert.match(html, /The supplied menus list prices in GHS and state that VAT is included/);
+  for (const [file, label] of [
+    ['luca-food-menu.pdf', 'food'],
+    ['luca-drinks-menu.pdf', 'drinks']
+  ]) {
+    const assetPath = `assets/luca-menus/${file}`;
+    assert.ok(html.includes(`href="/${assetPath}" target="_blank" rel="noopener noreferrer" aria-label="Open the Luca ${label} menu PDF in a new tab"`), `${label} menu link should identify its PDF destination`);
+    const pdf = readFileSync(join(root, assetPath));
+    assert.equal(pdf.subarray(0, 5).toString('ascii'), '%PDF-', `${file} must be a readable PDF asset`);
+  }
+});
+
+test('menu anchor click moves the menu panel below the sticky header', () => {
+  const start = js.indexOf('function repairMenuDownloads() {');
+  const end = js.indexOf('\n  }', start) + '\n  }'.length;
+  const source = start >= 0 ? js.slice(start, end) : '';
+  assert.ok(source, 'menu anchor repair function should be present');
+  let clickHandler;
+  let scrollCall;
+  let historyPath;
+  const link = {
+    dataset: {},
+    addEventListener(type, handler) { if (type === 'click') clickHandler = handler; }
+  };
+  const target = { getBoundingClientRect: () => ({ top: 140 }) };
+  const document = {
+    querySelectorAll: selector => selector === 'a[href="#luca-menu-downloads"]' ? [link] : [],
+    getElementById: id => id === 'luca-menu-downloads' ? target : null
+  };
+  const window = {
+    scrollY: 300,
+    history: { pushState(_state, _title, path) { historyPath = path; } },
+    scrollTo(options) { scrollCall = options; }
+  };
+  const getComputedStyle = () => ({ scrollMarginTop: '65px' });
+  new Function('document', 'window', 'getComputedStyle', `${source}; return repairMenuDownloads;`)(document, window, getComputedStyle)();
+  let prevented = false;
+  clickHandler({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(historyPath, '#luca-menu-downloads');
+  assert.deepEqual(scrollCall, { top: 375, behavior: 'instant' });
+});
+
+test('mobile callout heading separates the two phrases instead of colliding', () => {
+  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.is-callout-socials\s+h2\.split-flex\s*>\s*\.line\s*\{[^}]*flex-direction:\s*column/s);
+  assert.match(css, /\.is-callout-socials\s+h2\.split-flex\s*>\s*\.line\s*>\s*span\s*\{[^}]*display:\s*block/s);
+  assert.match(css, /\.is-callout-socials\s+h2\.split-flex\s*>\s*\.line\s*\{[^}]*row-gap:/s);
 });

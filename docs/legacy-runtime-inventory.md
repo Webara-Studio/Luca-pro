@@ -55,3 +55,16 @@ Local checks completed on 2026-12-28:
 - The full-page 390px scroll found no visible inherited image candidates and no requests for the retired LN4 logo or filtered racing GL/Rive assets. Inherited CSS and JS files still load by design; see the dependency list above.
 
 These local source/render checks are distinct from production evidence. For each release, record the exact pushed commit, Vercel production deployment, canonical alias and live browser/network results separately. Preserve provenance and distinguish any owner/legal review from technical checks.
+
+## Latest local verification
+
+Completed on 2026-12-29 against the current working tree:
+
+- `npm test`: 33 tests passed, 0 failed.
+- `node --check js/luca-site-fix.js` and `git diff --check` passed.
+- The weekly guide reflects the confirmed 6:00 PM opening and removes the superseded 8:00 PM time.
+- The menu CTA reaches the menu-download panel below the sticky header; both supplied PDFs are linked and served as PDF assets.
+- The mobile footer heading separates its two phrases at 320px and 390px. At 320, 390, 768 and 1280 CSS pixels, `document.documentElement.scrollWidth` matched the viewport width.
+- Reservation and WhatsApp links were checked against the current public Cleo Hospitality Luca page; the prior placeholder WhatsApp number was removed.
+
+These are local verification results. Record the remote source SHA, Vercel production deployment and live browser/network results separately after release.

@@ -44,7 +44,7 @@
     hero.prepend(makePicture());
     const copy = document.createElement('div');
     copy.className = 'luca-hero-copy';
-    copy.innerHTML = '<p class="luca-hero-kicker">AFRO-LATIN · ACCRA</p><h1>A night made to unfold slowly.</h1><p>Good food, thoughtful drinks and music after dark.</p><a href="https://www.instagram.com/luca.accra/" target="_blank" rel="noopener noreferrer">Ask Luca about an evening <span aria-hidden="true">↗</span></a>';
+    copy.innerHTML = '<p class="luca-hero-kicker">AFRO-LATIN · ACCRA</p><h1>A night made to unfold slowly.</h1><p>Good food, thoughtful drinks and music after dark.</p><a href="https://cleochuslifestyle.com/luca#reserve" target="_blank" rel="noopener noreferrer">Reserve a table <span aria-hidden="true">↗</span></a>';
     hero.append(copy);
     hero.querySelectorAll('.gl-canvas, [data-gl="head"], [data-rive-file="reef"], .home-hero-next-race-w, .home-hero-touch-controls-w').forEach(el => el.classList.add('luca-no-racing'));
     hero.querySelectorAll('img').forEach(img => {
@@ -121,7 +121,7 @@
     });
     const socialLinks = document.querySelector('.nav-menu-social-w');
     if (socialLinks) {
-      socialLinks.innerHTML = '<a class="luca-menu-enquiry" href="https://www.instagram.com/luca.accra/" target="_blank" rel="noopener noreferrer">Ask about a table</a><a class="luca-menu-social-link" href="https://www.instagram.com/luca.accra/" target="_blank" rel="noopener noreferrer" aria-label="Luca on Instagram">Instagram</a>';
+      socialLinks.innerHTML = '<a class="luca-menu-enquiry" href="https://wa.me/233596856960?text=Hello%20LUCA%2C%20I%20would%20like%20to%20enquire%20about%20a%20table." target="_blank" rel="noopener noreferrer">WhatsApp to reserve a table</a><a class="luca-menu-social-link" href="https://www.instagram.com/luca.accra/" target="_blank" rel="noopener noreferrer" aria-label="Luca on Instagram">Instagram</a>';
     }
   }
 
@@ -201,6 +201,22 @@
     }
   }
 
+  function repairMenuDownloads() {
+    document.querySelectorAll('a[href="#luca-menu-downloads"]').forEach(link => {
+      if (link.dataset.lucaMenuScrollReady) return;
+      link.dataset.lucaMenuScrollReady = 'true';
+      link.addEventListener('click', event => {
+        const target = document.getElementById('luca-menu-downloads');
+        if (!target) return;
+        event.preventDefault();
+        window.history.pushState({}, '', '#luca-menu-downloads');
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 96;
+        const top = target.getBoundingClientRect().top + window.scrollY - margin;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+      });
+    });
+  }
+
   function removeRacingResidue() {
     document.querySelectorAll('img').forEach(img => {
       const signatureOrSponsor = isLegacyImage(img);
@@ -220,10 +236,10 @@
     document.querySelectorAll('[title*="Lando" i]').forEach(el => el.removeAttribute('title'));
     document.querySelectorAll('a[href="/calendar"],a[href="/on-track"],a[href="/off-track"],a[href="/partnerships"]').forEach(a => {
       const text = (a.innerText || '').toLowerCase();
-      if (text.includes('event') || text.includes('what') || text.includes('tonight')) a.href = '#luca-nights';
+      if (text.includes('event') || text.includes('what') || text.includes('tonight')) a.href = '#luca-weekly-events';
       else if (text.includes('food')) a.href = '#luca-table';
       else if (text.includes('feeling') || text.includes('luca')) a.href = '#luca-feeling';
-      else a.href = '#luca-nights';
+      else a.href = '#luca-weekly-events';
     });
     document.querySelector('.is-otot-home')?.setAttribute('id', 'luca-feeling');
     document.querySelector('.is-lando-exe')?.setAttribute('id', 'luca-table');
@@ -248,6 +264,7 @@
     repairStory();
     repairExperienceSections();
     removeRacingResidue();
+    repairMenuDownloads();
     repairNavigation();
     document.querySelectorAll('.otot-home-text-w, .otot-home-p-w, .horizontal-item-text-w, .horizontal-item-content-w').forEach(el => el.classList.add('luca-readable-panel'));
     repairIntro();
