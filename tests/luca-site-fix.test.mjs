@@ -61,6 +61,18 @@ test('all horizontal story images are Luca photography with meaningful alt text'
   }
 });
 
+test('social photo cards reveal their alternative text on hover and keyboard focus', () => {
+  assert.match(js, /caption\.className\s*=\s*['"]luca-photo-caption['"]/);
+  assert.match(js, /caption\.textContent\s*=\s*alt/);
+  assert.match(js, /caption\.setAttribute\(['"]aria-hidden['"],\s*['"]true['"]\)/);
+  assert.match(js, /img\.tabIndex\s*=\s*0/);
+  assert.match(css, /\.luca-photo-card:hover,\s*\.luca-photo-card:focus-within\s*\{[^}]*z-index:\s*20\s*!important/s);
+  assert.match(css, /\.luca-photo-card:hover::after,[\s\S]*?\.luca-photo-card:focus-within::after/);
+  assert.match(css, /\.luca-photo-card:hover\s+\.luca-photo-caption,[\s\S]*?\.luca-photo-card:focus-within\s+\.luca-photo-caption/);
+  assert.match(css, /\.luca-photo-card:hover\s+\.luca-social-photo,[\s\S]*?\.luca-photo-card:focus-within\s+\.luca-social-photo/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.luca-photo-card/);
+});
+
 test('impact copy keeps readable ink as the page transitions between cream and forest surfaces', () => {
   const luminance = hex => {
     const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255).map(value =>

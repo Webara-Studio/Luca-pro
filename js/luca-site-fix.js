@@ -211,8 +211,13 @@
         const [file, alt] = pics[i % pics.length];
         const img = document.createElement('img');
         img.className = 'luca-social-photo';
+        img.tabIndex = 0;
         setImage(img, file, alt);
-        card.replaceChildren(img);
+        const caption = document.createElement('span');
+        caption.className = 'luca-photo-caption';
+        caption.textContent = alt;
+        caption.setAttribute('aria-hidden', 'true');
+        card.replaceChildren(img, caption);
         card.classList.add('luca-photo-card');
       });
     }
