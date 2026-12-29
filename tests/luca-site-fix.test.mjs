@@ -198,12 +198,14 @@ test('mobile navigation controller closes on Escape and reaches an activated anc
   };
   const menu = { id: 'luca-navigation', contains(node) { return node === link; } };
   const target = {
+    style: {},
     hasAttribute() { return true; },
     scrollIntoView(options) { scrollOptions = options; },
     focus() {}
   };
+  const nav = { getBoundingClientRect: () => ({ height: 66, bottom: 66 }) };
   const document = {
-    querySelector(selector) { return selector === '[data-nav-ham]' ? button : selector === '.nav-menu-w' ? menu : null; },
+    querySelector(selector) { return selector === '[data-nav-ham]' ? button : selector === '.nav-menu-w' ? menu : selector === '.nav' ? nav : null; },
     getElementById(id) { return id === 'luca-nights' ? target : null; },
     addEventListener(type, handler) { listeners[type] = handler; },
     removeEventListener() {}
@@ -226,6 +228,7 @@ test('mobile navigation controller closes on Escape and reaches an activated anc
   assert.equal(button.getAttribute('aria-expanded'), 'false');
   assert.equal(focusCount, 1, 'anchor activation restores focus before scrolling to its target');
   assert.equal(historyPath, '#luca-nights');
+  assert.equal(target.style.scrollMarginTop, '78px', 'destination must clear the measured 66px sticky nav plus 12px breathing room');
   assert.deepEqual(scrollOptions, { behavior: 'auto', block: 'start' });
 
   listeners.click({ target: button, preventDefault() {}, stopPropagation() {} });

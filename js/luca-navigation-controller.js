@@ -52,6 +52,8 @@
       const reducedMotion = windowRef.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       windowRef.setTimeout(() => {
         windowRef.history?.pushState?.(null, '', href);
+        const navRect = documentRef.querySelector('.nav')?.getBoundingClientRect?.();
+        if (target.style && navRect) target.style.scrollMarginTop = `${Math.ceil(Math.max(0, navRect.bottom) + 12)}px`;
         windowRef.lenisStart?.();
         target.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
         if (!target.hasAttribute?.('tabindex')) target.setAttribute?.('tabindex', '-1');
