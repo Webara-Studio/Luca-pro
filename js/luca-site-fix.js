@@ -209,6 +209,7 @@
         const target = document.getElementById('luca-menu-downloads');
         if (!target) return;
         event.preventDefault();
+        event.stopPropagation();
         window.history.pushState({}, '', '#luca-menu-downloads');
         const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 96;
         const top = target.getBoundingClientRect().top + window.scrollY - margin;

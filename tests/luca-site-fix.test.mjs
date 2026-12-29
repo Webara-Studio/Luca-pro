@@ -551,8 +551,10 @@ test('menu anchor click moves the menu panel below the sticky header', () => {
   const getComputedStyle = () => ({ scrollMarginTop: '65px' });
   new Function('document', 'window', 'getComputedStyle', `${source}; return repairMenuDownloads;`)(document, window, getComputedStyle)();
   let prevented = false;
-  clickHandler({ preventDefault() { prevented = true; } });
+  let stopped = false;
+  clickHandler({ preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } });
   assert.equal(prevented, true);
+  assert.equal(stopped, true, 'do not let the inherited smooth-scroll handler replace the header-aware jump');
   assert.equal(historyPath, '#luca-menu-downloads');
   assert.deepEqual(scrollCall, { top: 375, behavior: 'instant' });
 });
