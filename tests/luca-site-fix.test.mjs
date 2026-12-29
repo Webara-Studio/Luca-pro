@@ -109,6 +109,7 @@ test('script-disabled visits hide inherited racing imagery before Luca repairs c
 test('mobile layout preserves interactions, touch targets, and safe-area spacing', () => {
   assert.match(css, /@media\s*\(max-width:\s*640px\)/);
   assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /\.btn-w\.is-nav,\s*\.luca-hero-copy a\s*\{[^}]*min-height:\s*44px/s, 'header and hero reservation actions must meet the 44px touch target');
   assert.match(css, /env\(safe-area-inset/);
   assert.match(css, /\.is-otot-home[^}]*overflow-x:\s*auto/s);
   assert.match(css, /luca-ticker/);
