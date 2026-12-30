@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const js = readFileSync(join(root, 'js/luca-site-fix.js'), 'utf8');
-const horizontalTrackSource = readFileSync(join(root, 'js/luca-horizontal-track.js'), 'utf8');
+const storyLanesSource = readFileSync(join(root, 'js/luca-story-lanes.js'), 'utf8');
 const css = readFileSync(join(root, 'css/luca-site-fix.css'), 'utf8');
 const riveRuntime = readFileSync(join(root, 'js/lando.gold-v3.js'), 'utf8');
 const assetIdentityPath = join(root, 'js/luca-asset-identity.js');
@@ -621,15 +621,17 @@ test('mobile callout heading separates the two phrases instead of colliding', ()
   assert.match(css, /\.is-callout-socials\s+h2\.split-flex\s*>\s*\.line\s*\{[^}]*row-gap:/s);
 });
 
-test('mobile photo story scroll-scrubs horizontally and falls back for reduced motion', () => {
-  assert.match(html, /luca-horizontal-track\.js\?v=[^" ]+" defer/);
-  assert.match(js, /LucaHorizontalTrack\?\.init\(document,\s*window\)/);
-  assert.match(horizontalTrackSource, /matchMedia/);
+test('mobile story keeps vertical flow and moves photo cards in alternating scroll-linked lanes', () => {
+  assert.match(html, /luca-story-lanes\.js\?v=[^" ]+" defer/);
+  assert.doesNotMatch(html, /luca-horizontal-track\.js/);
+  assert.match(js, /LucaStoryLanes\?\.init\(document,\s*window\)/);
+  assert.match(storyLanesSource, /matchMedia/);
+  assert.match(storyLanesSource, /getLaneDirection/);
+  assert.match(storyLanesSource, /calculateLaneOffset/);
   assert.match(css, /@media\s*\(max-width:\s*640px\)\s+and\s+\(prefers-reduced-motion:\s*no-preference\)/);
-  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-track/);
-  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-grid-col/);
-  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-item-img-w/);
-  assert.match(css, /flex:\s*0 0 calc\(100vw - 36px\)/, 'each mobile story card should fit inside the viewport instead of exposing clipped neighbour copy');
-  assert.match(css, /gap:\s*clamp\(18px,\s*4vw,\s*24px\)/, 'story cards should have a visible non-overlapping gutter');
-  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-item-img-w\s*\{[^}]*flex:\s*0 0 auto[^}]*min-height:\s*120px\s*!important/s, 'short phones should keep the photo frame tall enough to avoid strip-like crops');
+  assert.match(css, /\.luca-scroll-lanes\s+\.horizontal-item-img-w\[data-luca-lane-direction\]/);
+  assert.match(css, /\.luca-scroll-lanes\s+\.horizontal-rive-placeholder\[data-luca-lane-direction\]/);
+  assert.match(css, /translate:\s*var\(--luca-lane-x,\s*0px\)\s+0/);
+  assert.doesNotMatch(css, /luca-scroll-scrub/);
+  assert.doesNotMatch(css, /position:\s*sticky\s*!important/);
 });
