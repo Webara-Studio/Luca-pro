@@ -664,7 +664,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v8/);
+  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v9/);
   assert.match(html, /luca-site-fix\.js\?v=20261230-story-atmosphere-v4/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
@@ -767,18 +767,24 @@ test('footer warm tide runs only in view and respects reduced motion', () => {
   assert.equal(unsupported.observers.length, 0);
 });
 
-test('footer headline uses a slow warm colour sweep and returns to its original palette', () => {
+test('footer headline has a visible staggered colour tide that returns to its base palette', () => {
   assert.match(html, /class="text-impact-sm-mona footer luca-footer-headline"/);
   assert.match(html, /class="luca-footer-wave-part luca-footer-wave-mona">Come for /);
   assert.equal((html.match(/luca-footer-wave-part/g) || []).length, 3);
-  const waveStyles = css.slice(css.lastIndexOf('/* A restrained colour tide'));
-  assert.match(waveStyles, /animation:\s*luca-footer-warm-tide\s+8\.5s\s+ease-in-out\s+infinite/);
-  assert.match(waveStyles, /animation-delay:\s*180ms/);
-  assert.match(waveStyles, /animation-delay:\s*360ms/);
-  assert.match(waveStyles, /@keyframes\s+luca-footer-warm-tide\s*\{\s*0%,\s*10%\s*\{\s*text-shadow:\s*none;\s*\}\s*13%\s*\{\s*text-shadow:[^}]*\}\s*17%\s*\{\s*text-shadow:[^}]*\}\s*21%\s*\{\s*text-shadow:[^}]*\}\s*26%,\s*100%\s*\{\s*text-shadow:\s*none;\s*\}\s*\}/s);
+  const waveStyles = css.slice(css.lastIndexOf('/* A visible warm colour tide'));
+  assert.match(waveStyles, /animation:\s*luca-footer-warm-tide\s+5\.2s\s+ease-in-out\s+infinite/);
+  assert.match(waveStyles, /animation-delay:\s*520ms/);
+  assert.match(waveStyles, /animation-delay:\s*1040ms/);
+  assert.match(waveStyles, /\.luca-footer-wave-mona\s*\{[^}]*--luca-footer-wave-rest:\s*#f7f0e2/s);
+  assert.match(waveStyles, /\.luca-footer-wave-brier-1[\s\S]*?--luca-footer-wave-rest:\s*#cf8060/s);
+  const waveKeyframes = waveStyles.slice(waveStyles.indexOf('@keyframes luca-footer-warm-tide'), waveStyles.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(waveKeyframes, /0%,\s*6%\s*\{[^}]*color:\s*var\(--luca-footer-wave-rest\)[^}]*text-shadow:\s*none/s);
+  assert.match(waveKeyframes, /14%\s*\{[^}]*color:\s*#f5d485[^}]*text-shadow:[^}]*rgba\([^)]*,\s*\.78\)/s);
+  assert.match(waveKeyframes, /21%\s*\{[^}]*color:\s*#f0b879[^}]*text-shadow:[^}]*rgba\([^)]*,\s*\.8\)/s);
+  assert.match(waveKeyframes, /28%,\s*100%\s*\{[^}]*color:\s*var\(--luca-footer-wave-rest\)[^}]*text-shadow:\s*none/s);
   assert.doesNotMatch(waveStyles, /background-clip|text-fill-color:\s*transparent/);
   const waveAlphaValues = [...waveStyles.matchAll(/rgba\([^)]*,\s*([0-9.]+)\)/g)].map(([, alpha]) => Number(alpha));
-  assert.ok(waveAlphaValues.length >= 2);
-  assert.ok(Math.max(...waveAlphaValues) <= 0.45, 'warm highlights should stay restrained');
+  assert.ok(waveAlphaValues.length >= 4);
+  assert.ok(Math.max(...waveAlphaValues) >= 0.7, 'warm highlights should be visibly stronger');
   assert.match(waveStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?luca-footer-wave-part \{[^}]*animation: none/s);
 });
