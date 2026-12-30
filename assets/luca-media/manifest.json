@@ -181,5 +181,22 @@
       2100
     ],
     "bytes": 369272
+  },
+  {
+    "source": "AI-generated image (gpt-image-2-medium; approved by user)",
+    "file": "/assets/luca-media/luca-story-rainforest-bg.webp",
+    "source_file": "/assets/luca-media/source/luca-story-rainforest-approved.png",
+    "alt": "",
+    "role": "decorative background",
+    "source_dimensions": [
+      941,
+      1672
+    ],
+    "output_dimensions": [
+      941,
+      1672
+    ],
+    "source_bytes": 2059248,
+    "bytes": 204376
   }
 ]

@@ -635,3 +635,20 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
   assert.doesNotMatch(css, /luca-scroll-scrub/);
   assert.doesNotMatch(css, /position:\s*sticky\s*!important/);
 });
+
+test('mobile story background uses the approved image with an intersection fade', () => {
+  const backgroundAsset = join(root, 'assets/luca-media/luca-story-rainforest-bg.webp');
+  const backgroundSource = join(root, 'assets/luca-media/source/luca-story-rainforest-approved.png');
+  const manifest = JSON.parse(readFileSync(join(root, 'assets/luca-media/manifest.json'), 'utf8'));
+  const backgroundRecord = manifest.find(asset => asset.file === '/assets/luca-media/luca-story-rainforest-bg.webp');
+
+  assert.ok(existsSync(backgroundAsset), 'approved WebP background is missing');
+  assert.ok(existsSync(backgroundSource), 'approved PNG source is missing');
+  assert.equal(backgroundRecord?.role, 'decorative background');
+  assert.equal(backgroundRecord?.alt, '');
+  assert.match(css, /luca-story-rainforest-bg\.webp/);
+  assert.match(css, /luca-story-atmosphere-ready[^}]*::before|::before[^}]*luca-story-atmosphere-ready/s);
+  assert.match(css, /luca-story-atmosphere-visible/);
+  assert.match(storyLanesSource, /IntersectionObserver/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});

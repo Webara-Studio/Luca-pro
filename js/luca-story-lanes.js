@@ -42,6 +42,44 @@
     let active = false;
     let frameId = 0;
     let lanes = [];
+    let atmosphereObserver = null;
+
+    function clearAtmosphereReveal() {
+      if (atmosphereObserver) {
+        try { atmosphereObserver.disconnect(); } catch (_) { /* Keep the background visible if observation fails. */ }
+      }
+      atmosphereObserver = null;
+      section.classList.remove('luca-story-atmosphere-ready', 'luca-story-atmosphere-visible');
+    }
+
+    function syncAtmosphere() {
+      if (!mobileQuery.matches) {
+        clearAtmosphereReveal();
+        section.classList.remove('luca-story-atmosphere');
+        return;
+      }
+
+      section.classList.add('luca-story-atmosphere');
+      if (reducedMotionQuery.matches || typeof win.IntersectionObserver !== 'function') {
+        clearAtmosphereReveal();
+        return;
+      }
+      if (atmosphereObserver || section.classList.contains('luca-story-atmosphere-visible')) return;
+
+      section.classList.add('luca-story-atmosphere-ready');
+      try {
+        const observer = new win.IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return;
+          section.classList.add('luca-story-atmosphere-visible');
+          try { observer.disconnect(); } catch (_) { /* The visible state is already safe. */ }
+          if (atmosphereObserver === observer) atmosphereObserver = null;
+        }, { threshold: 0.06 });
+        atmosphereObserver = observer;
+        observer.observe(section);
+      } catch (_) {
+        clearAtmosphereReveal();
+      }
+    }
 
     function collectLanes() {
       lanes = [...section.querySelectorAll('.horizontal-item-img-w, .horizontal-rive-placeholder')]
@@ -103,6 +141,7 @@
     }
 
     function updateMode() {
+      syncAtmosphere();
       if (mobileQuery.matches && !reducedMotionQuery.matches) activate();
       else deactivate();
     }
@@ -113,6 +152,8 @@
 
     return function cleanup() {
       deactivate();
+      clearAtmosphereReveal();
+      section.classList.remove('luca-story-atmosphere');
       unsubscribeMobile();
       unsubscribeReducedMotion();
     };
