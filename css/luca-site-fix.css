@@ -654,6 +654,10 @@ html.luca-site-ready .transition-w { display: flex !important; background-color:
     pointer-events: none;
   }
 }
+@keyframes luca-story-foliage-drift {
+  from { background-position: center, left center; }
+  to { background-position: center, 3% center; }
+}
 @media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
   .s.is-horizontal-track.luca-story-atmosphere.luca-story-atmosphere-ready::before {
     opacity: 0;
@@ -661,11 +665,13 @@ html.luca-site-ready .transition-w { display: flex !important; background-color:
   }
   .s.is-horizontal-track.luca-story-atmosphere.luca-story-atmosphere-ready.luca-story-atmosphere-visible::before {
     opacity: .24;
+    animation: luca-story-foliage-drift 48s ease-in-out infinite alternate;
   }
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
   .s.is-horizontal-track.luca-story-atmosphere::before {
     opacity: .24;
     transition: none;
+    animation: none;
   }
 }

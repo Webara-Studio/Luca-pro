@@ -652,3 +652,12 @@ test('mobile story background uses the approved image with an intersection fade'
   assert.match(storyLanesSource, /IntersectionObserver/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
+  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v3/);
+  assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
+  assert.match(css, /from\s*\{[^}]*background-position:\s*center,\s*left center;/s);
+  assert.match(css, /to\s*\{[^}]*background-position:\s*center,\s*3% center;/s);
+  assert.match(css, /luca-story-atmosphere-visible::before\s*\{[^}]*animation:\s*luca-story-foliage-drift\s+48s\s+ease-in-out\s+infinite\s+alternate/s);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)\s+and\s+\(prefers-reduced-motion:\s*reduce\)[\s\S]*?luca-story-atmosphere::before\s*\{[^}]*animation:\s*none/s);
+});
