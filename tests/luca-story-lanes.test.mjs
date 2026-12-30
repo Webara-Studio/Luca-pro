@@ -73,7 +73,7 @@ test('off-screen lanes keep moving at the same rate rather than stopping at an e
   assert.equal(rightAfter - rightBefore, 100);
 });
 
-test('mobile story background fades in after the section enters view', () => {
+test('mobile story background starts foliage drift after the section enters view', () => {
   const harness = createStoryHarness();
   const cleanup = harness.start();
 
@@ -84,7 +84,7 @@ test('mobile story background fades in after the section enters view', () => {
   cleanup();
 });
 
-test('reduced motion keeps the story background static without preparing a fade', () => {
+test('reduced motion keeps story foliage still without arming intersection motion', () => {
   const harness = createStoryHarness({ reducedMotion: true });
   harness.start();
 

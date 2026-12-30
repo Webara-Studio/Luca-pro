@@ -636,28 +636,35 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
   assert.doesNotMatch(css, /position:\s*sticky\s*!important/);
 });
 
-test('mobile story background uses the approved image with an intersection fade', () => {
+test('mobile story background stays dark with a fixed base and keeps story copy light', () => {
   const backgroundAsset = join(root, 'assets/luca-media/luca-story-rainforest-bg.webp');
   const backgroundSource = join(root, 'assets/luca-media/source/luca-story-rainforest-approved.png');
   const manifest = JSON.parse(readFileSync(join(root, 'assets/luca-media/manifest.json'), 'utf8'));
   const backgroundRecord = manifest.find(asset => asset.file === '/assets/luca-media/luca-story-rainforest-bg.webp');
+  const sectionRule = css.match(/\.s\.is-horizontal-track\.luca-story-atmosphere\s*\{([^}]*)\}/)?.[1] ?? '';
+  const backgroundRule = css.match(/\.s\.is-horizontal-track\.luca-story-atmosphere::before\s*\{([\s\S]*?)\n\s*\}/)?.[1] ?? '';
 
   assert.ok(existsSync(backgroundAsset), 'approved WebP background is missing');
   assert.ok(existsSync(backgroundSource), 'approved PNG source is missing');
   assert.equal(backgroundRecord?.role, 'decorative background');
   assert.equal(backgroundRecord?.alt, '');
-  assert.match(css, /luca-story-rainforest-bg\.webp/);
-  assert.match(css, /luca-story-atmosphere-ready[^}]*::before|::before[^}]*luca-story-atmosphere-ready/s);
+  assert.match(sectionRule, /background-color:\s*#0d1511/i);
+  assert.match(backgroundRule, /background-image:\s*url\(['"]?\/assets\/luca-media\/luca-story-rainforest-bg\.webp/);
+  assert.doesNotMatch(backgroundRule, /linear-gradient/);
+  assert.match(backgroundRule, /opacity:\s*\.38/);
+  assert.match(css, /html\[data-luca-impact-ink\] \.s\.is-horizontal-track\.luca-story-atmosphere \.horizontal-item-text\s*,[\s\S]*?color:\s*#f7f0e2\s*!important/);
   assert.match(css, /luca-story-atmosphere-visible/);
+  assert.doesNotMatch(css, /luca-story-atmosphere-ready::before\s*\{[^}]*opacity:\s*0/s);
+  assert.doesNotMatch(css, /transition:\s*opacity\s*1\.15s/);
   assert.match(storyLanesSource, /IntersectionObserver/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v3/);
+  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v5/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
-  assert.match(css, /from\s*\{[^}]*background-position:\s*center,\s*left center;/s);
-  assert.match(css, /to\s*\{[^}]*background-position:\s*center,\s*3% center;/s);
+  assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
+  assert.match(css, /to\s*\{[^}]*background-position:\s*3% center;/s);
   assert.match(css, /luca-story-atmosphere-visible::before\s*\{[^}]*animation:\s*luca-story-foliage-drift\s+48s\s+ease-in-out\s+infinite\s+alternate/s);
   assert.match(css, /@media\s*\(max-width:\s*640px\)\s+and\s+\(prefers-reduced-motion:\s*reduce\)[\s\S]*?luca-story-atmosphere::before\s*\{[^}]*animation:\s*none/s);
 });
