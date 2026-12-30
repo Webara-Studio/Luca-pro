@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const js = readFileSync(join(root, 'js/luca-site-fix.js'), 'utf8');
+const horizontalTrackSource = readFileSync(join(root, 'js/luca-horizontal-track.js'), 'utf8');
 const css = readFileSync(join(root, 'css/luca-site-fix.css'), 'utf8');
 const riveRuntime = readFileSync(join(root, 'js/lando.gold-v3.js'), 'utf8');
 const assetIdentityPath = join(root, 'js/luca-asset-identity.js');
@@ -94,7 +95,22 @@ test('impact copy keeps readable ink as the page transitions between cream and f
   assert.ok(contrast('#efe6d2', '#17231d') >= 4.5, 'cream ink must contrast with the observed forest surface');
   assert.ok(contrast('#5b554a', '#f4f4ed') >= 4.5, 'the eyebrow taupe must remain readable on cream');
   assert.ok(contrast('#e5bd7d', '#17231d') >= 4.5, 'the eyebrow gold must remain readable on forest');
+  assert.ok(contrast('#24352c', '#f7f0e2') >= 4.5, 'the story eyebrow must remain readable on cream');
+  assert.ok(contrast('#c1a06a', '#17231d') >= 4.5, 'the story gold must remain readable on forest');
+  assert.match(css, /html\[data-luca-impact-ink="dark"\] :is\(\.is-otot-home,\.is-otot-end\) \.text-eyebrow,[\s\S]*?color:\s*#24352c\s*!important;/);
+  assert.match(css, /html\[data-luca-impact-ink="light"\] :is\(\.is-otot-home,\.is-otot-end\) \.text-eyebrow,[\s\S]*?color:\s*#c1a06a\s*!important;/);
   assert.match(css, /font-size:\s*clamp\(12px,\s*1\.3vw,\s*14px\)/);
+});
+
+test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink', () => {
+  assert.match(html, /Good food,\s*<strong>good company<\/strong>\.\s+Afro-Latin plates, cocktails and music after dark\./);
+  assert.ok(css.includes('html[data-luca-impact-ink="dark"] :is(.is-otot-home,.is-otot-end) :is(.text-impact-reg-brier,.text-impact-reg-mona,.text-body-reg-mona)'));
+  assert.ok(css.includes('html[data-luca-impact-ink="light"] :is(.is-otot-home,.is-otot-end) :is(.text-impact-reg-brier,.text-impact-reg-mona,.text-body-reg-mona)'));
+  assert.match(css, /font-family:\s*Brier,\s*Georgia,\s*serif\s*!important/i);
+  assert.match(css, /font-family:\s*Mona Sans Variable,\s*Arial,\s*sans-serif\s*!important/i);
+  assert.match(css, /color:\s*#17231d\s*!important;/i);
+  assert.match(css, /color:\s*#f7f0e2\s*!important;/i);
+  assert.match(css, /text-shadow:\s*none\s*!important;/i);
 });
 
 test('photo-story adds concise image-side copy and switches ink with the moving page surface', () => {
@@ -603,4 +619,17 @@ test('mobile callout heading separates the two phrases instead of colliding', ()
   assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.is-callout-socials\s+h2\.split-flex\s*>\s*\.line\s*\{[^}]*flex-direction:\s*column/s);
   assert.match(css, /\.is-callout-socials\s+h2\.split-flex\s*>\s*\.line\s*>\s*span\s*\{[^}]*display:\s*block/s);
   assert.match(css, /\.is-callout-socials\s+h2\.split-flex\s*>\s*\.line\s*\{[^}]*row-gap:/s);
+});
+
+test('mobile photo story scroll-scrubs horizontally and falls back for reduced motion', () => {
+  assert.match(html, /luca-horizontal-track\.js\?v=[^" ]+" defer/);
+  assert.match(js, /LucaHorizontalTrack\?\.init\(document,\s*window\)/);
+  assert.match(horizontalTrackSource, /matchMedia/);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)\s+and\s+\(prefers-reduced-motion:\s*no-preference\)/);
+  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-track/);
+  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-grid-col/);
+  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-item-img-w/);
+  assert.match(css, /flex:\s*0 0 calc\(100vw - 36px\)/, 'each mobile story card should fit inside the viewport instead of exposing clipped neighbour copy');
+  assert.match(css, /gap:\s*clamp\(18px,\s*4vw,\s*24px\)/, 'story cards should have a visible non-overlapping gutter');
+  assert.match(css, /\.luca-scroll-scrub\s+\.horizontal-item-img-w\s*\{[^}]*flex:\s*0 0 auto[^}]*min-height:\s*120px\s*!important/s, 'short phones should keep the photo frame tall enough to avoid strip-like crops');
 });

@@ -285,6 +285,7 @@
     repairImpactTextContrast();
     repairBrand();
     repairStory();
+    window.LucaHorizontalTrack?.init(document, window);
     repairExperienceSections();
     removeRacingResidue();
     repairMenuDownloads();
