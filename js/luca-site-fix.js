@@ -121,8 +121,35 @@
     });
     const socialLinks = document.querySelector('.nav-menu-social-w');
     if (socialLinks) {
-      socialLinks.innerHTML = '<a class="luca-menu-enquiry" href="https://wa.me/233596856960?text=Hello%20LUCA%2C%20I%20would%20like%20to%20enquire%20about%20a%20table." target="_blank" rel="noopener noreferrer">WhatsApp to reserve a table</a><a class="luca-menu-social-link" href="https://www.instagram.com/luca.accra/" target="_blank" rel="noopener noreferrer" aria-label="Luca on Instagram">Instagram</a>';
+      socialLinks.innerHTML = '<a class="luca-menu-enquiry" href="https://wa.me/233596856960?text=Hello%20LUCA%2C%20I%20would%20like%20to%20enquire%20about%20a%20table." target="_blank" rel="noopener noreferrer">WhatsApp to reserve a table</a>';
     }
+  }
+
+  function tidySocialDestinations() {
+    const instagramHref = 'https://www.instagram.com/luca.accra/';
+    const bookingHref = 'https://wa.me/233596856960?text=Hello%20LUCA%2C%20I%20would%20like%20to%20enquire%20about%20a%20table.';
+    const keep = document.querySelector('.is-footer .footer-links-layout a[href*="instagram.com"]');
+    if (!keep) return;
+
+    keep.href = instagramHref;
+    keep.target = '_blank';
+    keep.rel = 'noopener noreferrer';
+    keep.setAttribute('aria-label', 'Follow Luca on Instagram');
+
+    document.querySelectorAll('a[href*="instagram.com"]').forEach(link => {
+      if (link === keep) return;
+      const label = (link.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/ask about a table|reserve a table/i.test(label)) {
+        link.href = bookingHref;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-label', 'Ask Luca about a table on WhatsApp');
+        return;
+      }
+      const socialRow = link.closest('.callout-socials-links-layout');
+      link.remove();
+      if (socialRow && !socialRow.querySelector('a[href*="instagram.com"]')) socialRow.remove();
+    });
   }
 
   function repairStory() {
@@ -290,6 +317,7 @@
     removeRacingResidue();
     repairMenuDownloads();
     repairNavigation();
+    tidySocialDestinations();
     document.querySelectorAll('.otot-home-text-w, .otot-home-p-w, .horizontal-item-text-w, .horizontal-item-content-w').forEach(el => el.classList.add('luca-readable-panel'));
     repairIntro();
   }

@@ -649,7 +649,7 @@ html.luca-site-ready .transition-w { display: flex !important; background-color:
     background-position: left center;
     background-size: auto 100%;
     background-repeat: no-repeat;
-    opacity: .38;
+    opacity: .18;
     pointer-events: none;
   }
   html[data-luca-impact-ink] .s.is-horizontal-track.luca-story-atmosphere .horizontal-item-text,
@@ -678,8 +678,49 @@ html.luca-site-ready .transition-w { display: flex !important; background-color:
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
   .s.is-horizontal-track.luca-story-atmosphere::before {
-    opacity: .38;
+    opacity: .18;
     transition: none;
     animation: none;
   }
+}
+
+/* Keep the table enquiry legible on mobile and desktop. */
+.footer-bg-bottom-btn-w {
+  left: 50%;
+  width: min(216px, calc(100vw - 2rem));
+  transform: translateX(-50%);
+}
+.footer-bg-bottom-btn-w > .btn-w {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 14px;
+}
+.footer-bg-bottom-btn-w .btn-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+}
+.footer-bg-bottom-btn-w .btn-inner-text-w {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.footer-bg-bottom-btn-w .btn-text {
+  display: block;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.footer-bg-bottom-btn-w .btn-icon-w {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
 }

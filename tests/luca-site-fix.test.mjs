@@ -183,15 +183,16 @@ test('navigation and enquiry links use real Luca destinations with visible mobil
   assert.match(css, /\[data-nav-ham\][^}]*min-height:\s*44px/s);
 });
 
-test('footer enquiry links have truthful Luca destinations rather than placeholder legal routes', () => {
-  const footer = html.slice(html.lastIndexOf('class="footer-legal-links-w"'));
-  assert.ok(footer.length > 0);
-  assert.doesNotMatch(footer, /href="\/legal\/(?:privacy-policy|terms-conditions)"/);
-  assert.match(footer, /href="https:\/\/www\.instagram\.com\/luca\.accra\/"[^>]*>[\s\S]{0,300}Ask about a table/);
+test('footer table enquiries route to Luca on WhatsApp rather than Instagram', () => {
+  assert.match(js, /function tidySocialDestinations\(\)[\s\S]*?ask about a table[\s\S]*?link\.href = bookingHref/s);
+  assert.match(js, /wa\.me\/233596856960\?text=/);
+  assert.match(js, /aria-label', 'Ask Luca about a table on WhatsApp'/);
 });
 
-test('mobile menu links and the Instagram enquiry control have readable touch targets without duplicate social links', () => {
-  assert.match(js, /socialLinks\.innerHTML[\s\S]*?luca-menu-enquiry/);
+test('mobile menu keeps a readable WhatsApp booking action without another Instagram link', () => {
+  const menuMarkup = js.match(/socialLinks\.innerHTML = '([^']+)';/)?.[1] ?? '';
+  assert.match(menuMarkup, /luca-menu-enquiry/);
+  assert.doesNotMatch(menuMarkup, /instagram/i);
   assert.match(css, /\.nav-menu-link-w\s*\{[^}]*min-height:\s*44px/);
   assert.match(css, /\.luca-menu-enquiry,\s*\.luca-menu-social-link\s*\{[^}]*min-height:\s*44px/);
 });
@@ -651,7 +652,9 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
   assert.match(sectionRule, /background-color:\s*#0d1511/i);
   assert.match(backgroundRule, /background-image:\s*url\(['"]?\/assets\/luca-media\/luca-story-rainforest-bg\.webp/);
   assert.doesNotMatch(backgroundRule, /linear-gradient/);
-  assert.match(backgroundRule, /opacity:\s*\.38/);
+  assert.match(backgroundRule, /opacity:\s*\.18/);
+  const reducedMotionRule = css.match(/@media\s*\(max-width:\s*640px\)\s+and\s+\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.s\.is-horizontal-track\.luca-story-atmosphere::before\s*\{([\s\S]*?)\n\s*\}/)?.[1] ?? '';
+  assert.match(reducedMotionRule, /opacity:\s*\.18/);
   assert.match(css, /html\[data-luca-impact-ink\] \.s\.is-horizontal-track\.luca-story-atmosphere \.horizontal-item-text\s*,[\s\S]*?color:\s*#f7f0e2\s*!important/);
   assert.match(css, /luca-story-atmosphere-visible/);
   assert.doesNotMatch(css, /luca-story-atmosphere-ready::before\s*\{[^}]*opacity:\s*0/s);
@@ -661,10 +664,55 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v5/);
+  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v7/);
+  assert.match(html, /luca-site-fix\.js\?v=20261230-story-atmosphere-v3/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
   assert.match(css, /to\s*\{[^}]*background-position:\s*3% center;/s);
   assert.match(css, /luca-story-atmosphere-visible::before\s*\{[^}]*animation:\s*luca-story-foliage-drift\s+48s\s+ease-in-out\s+infinite\s+alternate/s);
   assert.match(css, /@media\s*\(max-width:\s*640px\)\s+and\s+\(prefers-reduced-motion:\s*reduce\)[\s\S]*?luca-story-atmosphere::before\s*\{[^}]*animation:\s*none/s);
+});
+
+test('one clear Instagram link remains and table enquiries use WhatsApp', () => {
+  const start = js.indexOf('function tidySocialDestinations() {');
+  const end = js.indexOf('\n  }', start) + '\n  }'.length;
+  const source = start >= 0 ? js.slice(start, end) : '';
+  assert.ok(source, 'social destination cleanup should be present');
+
+  const instagram = 'https://www.instagram.com/luca.accra/';
+  const whatsapp = 'https://wa.me/233596856960?text=Hello%20LUCA%2C%20I%20would%20like%20to%20enquire%20about%20a%20table.';
+  const makeLink = (text, isCanonical = false) => ({
+    textContent: text,
+    href: instagram,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    removed: false,
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+    closest() { return null; },
+    remove() { this.removed = true; }
+  });
+  const canonical = makeLink('Instagram', true);
+  const links = [makeLink('Instagram'), canonical, makeLink('Ask about a table'), makeLink('Instagram')];
+  const document = {
+    querySelector: selector => selector.includes('.footer-links-layout') ? canonical : null,
+    querySelectorAll: selector => selector === 'a[href*="instagram.com"]' ? links : []
+  };
+  new Function('document', `${source}; return tidySocialDestinations;`)(document)();
+
+  assert.equal(links.filter(link => !link.removed && /instagram\.com/.test(link.href)).length, 1);
+  assert.equal(canonical.attributes['aria-label'], 'Follow Luca on Instagram');
+  const enquiry = links.find(link => link.textContent === 'Ask about a table');
+  assert.equal(enquiry.href, whatsapp);
+  assert.equal(enquiry.target, '_blank');
+  assert.equal(enquiry.rel, 'noopener noreferrer');
+  assert.ok(links.filter(link => link !== canonical && link.textContent === 'Instagram').every(link => link.removed));
+});
+
+test('footer booking button remains horizontal and legible at all viewport widths', () => {
+  assert.match(css, /\.footer-bg-bottom-btn-w\s*\{[^}]*left:\s*50%[^}]*width:\s*min\(216px,\s*calc\(100vw\s*-\s*2rem\)\)/s);
+  assert.match(css, /\.footer-bg-bottom-btn-w\s+\.btn-inner\s*\{[^}]*flex-direction:\s*row/s);
+  assert.match(css, /\.footer-bg-bottom-btn-w\s+\.btn-text\s*\{[^}]*white-space:\s*nowrap/s);
+  assert.match(css, /\.footer-bg-bottom-btn-w\s+\.btn-text\s*\{[^}]*font-size:\s*12px/s);
+  assert.match(css, /\.footer-bg-bottom-btn-w\s*>\s*\.btn-w\s*\{[^}]*min-height:\s*44px/s);
 });
