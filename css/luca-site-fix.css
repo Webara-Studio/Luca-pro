@@ -724,3 +724,27 @@ html.luca-site-ready .transition-w { display: flex !important; background-color:
   width: 16px;
   height: 16px;
 }
+
+/* A restrained colour tide passes across the footer headline while it is in view. */
+.luca-footer-headline-wave-active .luca-footer-wave-part {
+  animation: luca-footer-warm-tide 8.5s ease-in-out infinite;
+}
+.luca-footer-headline-wave-active .luca-footer-wave-brier-1 {
+  animation-delay: 180ms;
+}
+.luca-footer-headline-wave-active .luca-footer-wave-brier-2 {
+  animation-delay: 360ms;
+}
+@keyframes luca-footer-warm-tide {
+  0%, 10% { text-shadow: none; }
+  13% { text-shadow: 0 0 .03em rgba(226, 189, 125, .42), 0 0 .12em rgba(205, 119, 99, .18); }
+  17% { text-shadow: 0 0 .035em rgba(205, 119, 99, .45), 0 0 .14em rgba(226, 189, 125, .2); }
+  21% { text-shadow: 0 0 .03em rgba(247, 240, 226, .4), 0 0 .12em rgba(226, 189, 125, .16); }
+  26%, 100% { text-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .luca-footer-headline-wave-active .luca-footer-wave-part {
+    animation: none;
+    text-shadow: none;
+  }
+}

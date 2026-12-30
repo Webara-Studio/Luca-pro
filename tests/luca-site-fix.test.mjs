@@ -664,8 +664,8 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v7/);
-  assert.match(html, /luca-site-fix\.js\?v=20261230-story-atmosphere-v3/);
+  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v8/);
+  assert.match(html, /luca-site-fix\.js\?v=20261230-story-atmosphere-v4/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
   assert.match(css, /to\s*\{[^}]*background-position:\s*3% center;/s);
@@ -715,4 +715,70 @@ test('footer booking button remains horizontal and legible at all viewport width
   assert.match(css, /\.footer-bg-bottom-btn-w\s+\.btn-text\s*\{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.footer-bg-bottom-btn-w\s+\.btn-text\s*\{[^}]*font-size:\s*12px/s);
   assert.match(css, /\.footer-bg-bottom-btn-w\s*>\s*\.btn-w\s*\{[^}]*min-height:\s*44px/s);
+});
+
+test('footer warm tide runs only in view and respects reduced motion', () => {
+  const start = js.indexOf('function initFooterHeadlineWave() {');
+  const end = js.indexOf('\n  function repairStory()', start);
+  const source = start >= 0 && end > start ? js.slice(start, end) : '';
+  assert.ok(source, 'footer headline wave initialiser should be present');
+
+  function createHarness({ reducedMotion = false, supportsObserver = true } = {}) {
+    const classes = new Set();
+    const heading = {
+      dataset: {},
+      classList: {
+        add(...names) { names.forEach(name => classes.add(name)); },
+        remove(...names) { names.forEach(name => classes.delete(name)); },
+        contains(name) { return classes.has(name); }
+      }
+    };
+    const observers = [];
+    class FakeIntersectionObserver {
+      constructor(callback, options) { this.callback = callback; this.options = options; observers.push(this); }
+      observe(target) { this.target = target; }
+    }
+    const window = { matchMedia: () => ({ matches: reducedMotion }) };
+    if (supportsObserver) window.IntersectionObserver = FakeIntersectionObserver;
+    const document = { querySelector: selector => selector.includes('.luca-footer-headline') ? heading : null };
+    const init = new Function('document', 'window', `${source}; return initFooterHeadlineWave;`)(document, window);
+    return { init, heading, observers };
+  }
+
+  const normal = createHarness();
+  normal.init();
+  assert.equal(normal.observers.length, 1);
+  assert.equal(normal.observers[0].target, normal.heading);
+  assert.equal(normal.heading.classList.contains('luca-footer-headline-wave-active'), false);
+  normal.observers[0].callback([{ target: normal.heading, isIntersecting: true }]);
+  assert.equal(normal.heading.classList.contains('luca-footer-headline-wave-active'), true);
+  normal.observers[0].callback([{ target: normal.heading, isIntersecting: false }]);
+  assert.equal(normal.heading.classList.contains('luca-footer-headline-wave-active'), false);
+  normal.init();
+  assert.equal(normal.observers.length, 1, 'initialiser should not attach duplicate observers');
+
+  const reduced = createHarness({ reducedMotion: true });
+  reduced.init();
+  assert.equal(reduced.observers.length, 0);
+  assert.equal(reduced.heading.classList.contains('luca-footer-headline-wave-active'), false);
+
+  const unsupported = createHarness({ supportsObserver: false });
+  unsupported.init();
+  assert.equal(unsupported.observers.length, 0);
+});
+
+test('footer headline uses a slow warm colour sweep and returns to its original palette', () => {
+  assert.match(html, /class="text-impact-sm-mona footer luca-footer-headline"/);
+  assert.match(html, /class="luca-footer-wave-part luca-footer-wave-mona">Come for /);
+  assert.equal((html.match(/luca-footer-wave-part/g) || []).length, 3);
+  const waveStyles = css.slice(css.lastIndexOf('/* A restrained colour tide'));
+  assert.match(waveStyles, /animation:\s*luca-footer-warm-tide\s+8\.5s\s+ease-in-out\s+infinite/);
+  assert.match(waveStyles, /animation-delay:\s*180ms/);
+  assert.match(waveStyles, /animation-delay:\s*360ms/);
+  assert.match(waveStyles, /@keyframes\s+luca-footer-warm-tide\s*\{\s*0%,\s*10%\s*\{\s*text-shadow:\s*none;\s*\}\s*13%\s*\{\s*text-shadow:[^}]*\}\s*17%\s*\{\s*text-shadow:[^}]*\}\s*21%\s*\{\s*text-shadow:[^}]*\}\s*26%,\s*100%\s*\{\s*text-shadow:\s*none;\s*\}\s*\}/s);
+  assert.doesNotMatch(waveStyles, /background-clip|text-fill-color:\s*transparent/);
+  const waveAlphaValues = [...waveStyles.matchAll(/rgba\([^)]*,\s*([0-9.]+)\)/g)].map(([, alpha]) => Number(alpha));
+  assert.ok(waveAlphaValues.length >= 2);
+  assert.ok(Math.max(...waveAlphaValues) <= 0.45, 'warm highlights should stay restrained');
+  assert.match(waveStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?luca-footer-wave-part \{[^}]*animation: none/s);
 });

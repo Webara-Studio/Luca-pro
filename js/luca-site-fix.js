@@ -152,6 +152,24 @@
     });
   }
 
+  function initFooterHeadlineWave() {
+    const heading = document.querySelector('.is-footer .luca-footer-headline');
+    if (!heading || heading.dataset.lucaFooterWaveReady === 'true') return;
+
+    const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (motionPreference?.matches || typeof window.IntersectionObserver !== 'function') return;
+
+    heading.dataset.lucaFooterWaveReady = 'true';
+    const observer = new window.IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.target !== heading) return;
+        if (entry.isIntersecting) heading.classList.add('luca-footer-headline-wave-active');
+        else heading.classList.remove('luca-footer-headline-wave-active');
+      });
+    }, { threshold: 0.35 });
+    observer.observe(heading);
+  }
+
   function repairStory() {
     const imgs = [...document.querySelectorAll('.is-horizontal-track .horizontal-item-img-w img, .is-horizontal-track img')];
     imgs.forEach((img, i) => {
@@ -318,6 +336,7 @@
     repairMenuDownloads();
     repairNavigation();
     tidySocialDestinations();
+    initFooterHeadlineWave();
     document.querySelectorAll('.otot-home-text-w, .otot-home-p-w, .horizontal-item-text-w, .horizontal-item-content-w').forEach(el => el.classList.add('luca-readable-panel'));
     repairIntro();
   }
