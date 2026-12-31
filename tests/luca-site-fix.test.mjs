@@ -667,7 +667,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.match(html, /luca-site-fix\.css\?v=20261231-intro-cta-v11/);
+  assert.match(html, /luca-site-fix\.css\?v=20261231-luca-music-v13/);
   assert.match(html, /luca-site-fix\.js\?v=20261231-single-footer-cta-v5/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);

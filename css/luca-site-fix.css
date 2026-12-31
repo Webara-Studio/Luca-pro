@@ -434,6 +434,39 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
   text-decoration: none;
 }
 .luca-menu-enquiry { border: 1px solid currentColor; border-radius: 999px; }
+.luca-nav-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.luca-audio-toggle {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 3.75rem;
+  height: 3.75rem;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: .74rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.luca-audio-icon { display: block; width: 16px; height: 16px; fill: currentColor; }
+.luca-audio-icon-pause { display: none; }
+[data-nav-theme="dark"] .luca-audio-toggle:not([aria-pressed="true"]) { border-color: var(--color--dark-green); color: var(--color--dark-green); }
+[data-nav-theme="light"] .luca-audio-toggle:not([aria-pressed="true"]) { border-color: var(--color--white); color: var(--color--white); }
+.luca-audio-toggle[aria-pressed="true"] { border-color: #c1a06a; background: #c1a06a; color: #0d1511; }
+.luca-audio-toggle[aria-pressed="true"] .luca-audio-icon-play { display: none; }
+.luca-audio-toggle[aria-pressed="true"] .luca-audio-icon-pause { display: block; }
+@media (max-width: 640px) {
+  .luca-nav-controls { gap: 6px; }
+  .luca-audio-toggle { width: clamp(44px, 13.05vw, 52px); height: clamp(44px, 13.05vw, 52px); }
+}
+@media (prefers-reduced-motion: reduce) { .luca-audio-toggle { transition: none; } }
 .luca-hero-copy a:hover, .luca-hero-copy a:focus-visible { background: #c1a06a; color: #0d1511; }
 
 /* Responsive layout: keep the pinned story and swipe galleries interactive. */
