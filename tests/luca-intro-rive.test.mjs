@@ -8,7 +8,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const asset = join(root, 'rive/page-transition.riv');
 const sourcePath = join(root, 'rive/source/luca-intro/openrive.json');
 
-test('page-transition Rive repeatedly writes and wipes green LUCA on brown until the loader closes', () => {
+test('page-transition source retains its Rive wordmark transition behind the visible intro treatment', () => {
   assert.ok(existsSync(asset), 'missing page-transition.riv');
   assert.ok(existsSync(sourcePath), 'missing editable OpenRive source');
   const source = JSON.parse(readFileSync(sourcePath, 'utf8'));
@@ -83,10 +83,24 @@ test('the brown Luca loader lifts away to reveal the website after page load', (
   assert.match(stylesheet, /\.transition-w::before/, 'an opaque brand-brown curtain must remain above the website');
   assert.match(stylesheet, /background:\s*#4a2e20/i, 'the curtain must match the existing loader backdrop');
   assert.match(stylesheet, /\.transition-w \.transition-rive\s*\{[^}]*z-index:\s*1/s, 'the Rive mark must remain on its own layer');
-  assert.match(stylesheet, /\.transition-w\.luca-opening::before/, 'the exit curtain must cover transparent or changing Rive frames');
+  assert.match(stylesheet, /\.transition-w::before\s*\{[^}]*opacity:\s*1/s, 'the opaque intro curtain must cover the Rive wordmark from first paint');
   assert.match(stylesheet, /z-index:\s*2/, 'the curtain must sit above the Rive canvas during the reveal');
   assert.match(stylesheet, /@keyframes luca-loader-reveal/, 'the page hand-off needs a visible motion sequence');
   assert.match(stylesheet, /\.transition-w\.luca-opening/, 'the Rive transition overlay must run the curtain animation');
   assert.match(stylesheet, /-105%/, 'the brown loader should lift away to reveal the website');
   assert.match(stylesheet, /prefers-reduced-motion:\s*reduce/, 'shorten the curtain motion for reduced-motion users');
+});
+
+test('the visible intro writes on the warm LUCA title and masks the fluorescent Rive wordmark', () => {
+  const stylesheet = readFileSync(join(root, 'css/luca-site-fix.css'), 'utf8');
+  const start = stylesheet.indexOf('/* Keep the Rive transition runtime');
+  const end = stylesheet.indexOf('/* Fail open:', start);
+  assert.ok(start >= 0 && end > start, 'missing scoped intro treatment');
+  const introStyles = stylesheet.slice(start, end);
+  assert.match(introStyles, /\.transition-w::before\s*\{[^}]*background:\s*#4a2e20[^}]*opacity:\s*1/s, 'opaque brown curtain must hide the Rive mark');
+  assert.match(introStyles, /\.transition-w::after\s*\{[^}]*content:\s*"LUCA"[^}]*color:\s*#c1a06a[^}]*animation:\s*luca-intro-wordmark-write\s+1\.25s/s, 'gold title must animate independently above the curtain');
+  assert.match(introStyles, /@keyframes\s+luca-intro-wordmark-write/);
+  assert.match(introStyles, /clip-path:\s*inset\(0\s+100%\s+0\s+0\)/, 'title should reveal from left to right');
+  assert.doesNotMatch(introStyles, /\.transition-w\[data-luca-rive-fallback="true"\]::after/, 'title must not depend on Rive fallback state');
+  assert.match(introStyles, /@media \(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.transition-w::after\s*\{[^}]*animation:\s*none/s, 'reduced-motion users should see a static complete title');
 });

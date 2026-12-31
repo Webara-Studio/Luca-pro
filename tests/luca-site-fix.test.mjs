@@ -455,28 +455,29 @@ test('legacy-image filtering uses asset paths and ignores the legacy hostname', 
   assert.doesNotMatch(js, /\(img\.src\s*\|\|\s*['"]\s*\)\s*\+\s*['"]\s*['"]\s*\+\s*img\.alt/);
 });
 
-test('mobile intro has reachable enter and skip controls, keyboard dismissal, and a fail-open path', () => {
+test('mobile intro has one enter action, keyboard dismissal, and a fail-open path', () => {
   assert.match(html, /class="transition-w"/);
   assert.match(html, /class="transition-btn"/);
   assert.match(html, /id="luca-main"/);
   assert.match(html, /<noscript><style>\.transition-w\{display:none!important\}<\/style><\/noscript>/);
   assert.match(js, /function repairIntro\(\)/);
   assert.match(introSource, /data-luca-intro-enter/);
-  assert.match(introSource, /data-luca-intro-skip/);
+  assert.doesNotMatch(introSource, /data-luca-intro-skip|Skip intro/, 'the controller must not create a second visible action');
   assert.match(introSource, /transitionRiveInputs/);
   assert.match(introSource, /Escape/);
   assert.match(introSource, /focus\(\{\s*preventScroll:\s*true\s*\}\)/);
   assert.match(css, /html:not\(\.luca-site-ready\)\s+\.transition-w\s*\{[^}]*display:\s*none\s*!important/s);
   assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*display:\s*flex\s*!important/s);
   assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*background-color:\s*#4a2e20\s*!important/i);
-  assert.match(css, /\.transition-w\[data-luca-rive-fallback="true"\]::after/);
+  assert.match(css, /\.transition-w::after/);
   assert.match(css, /\.transition-btn\s+\.btn-w[^}]*min-height:\s*48px/s);
-  assert.match(css, /\.luca-intro-skip[^}]*min-height:\s*48px/s);
+  assert.doesNotMatch(css, /\.luca-intro-skip/, 'no skip button styling should remain');
 });
 
-test('intro controller waits for the real transition handler, traps focus, and restores the page on hide', () => {
+test('intro controller keeps one enter action, traps focus, and restores the page on hide', () => {
   assert.ok(introController, 'intro controller module is present');
   const observers = [];
+  const appendedControls = [];
   const makeNode = () => ({
     attrs: new Map(), style: { display: 'flex', visibility: 'visible' }, inert: false, lastFocus: null, clicks: 0,
     setAttribute(name, value) { this.attrs.set(name, String(value)); },
@@ -485,22 +486,23 @@ test('intro controller waits for the real transition handler, traps focus, and r
     removeAttribute(name) { this.attrs.delete(name); },
     focus(options) { this.lastFocus = options; document.activeElement = this; },
     click() { this.clicks += 1; },
-    contains(node) { return node === enter || node === skip; },
+    contains(node) { return node === enter; },
   });
   const overlay = makeNode();
   const wrapper = makeNode();
   const page = makeNode();
   const main = makeNode();
   const enter = makeNode();
-  const skip = makeNode();
-  wrapper.querySelector = (selector) => selector === '[data-luca-intro-enter]' ? enter : selector === 'a' ? enter : selector === '[data-luca-intro-skip]' ? skip : null;
-  overlay.querySelector = (selector) => selector === '.transition-btn' ? wrapper : selector === '[data-luca-intro-enter]' ? enter : selector === '[data-luca-intro-skip]' ? skip : null;
+  wrapper.appendChild = (node) => appendedControls.push(node);
+  wrapper.querySelector = (selector) => selector === '[data-luca-intro-enter]' || selector === 'a' ? enter : null;
+  overlay.querySelector = (selector) => selector === '.transition-btn' ? wrapper : selector === '[data-luca-intro-enter]' ? enter : null;
   const rootClasses = new Set();
   const rafCallbacks = [];
   const document = {
     activeElement: null,
     documentElement: { classList: { add(value) { rootClasses.add(value); } } },
     querySelector(selector) { return ({ '.transition-w': overlay, '.page-w': page, '#luca-main': main, main })[selector] || null; },
+    createElement() { return makeNode(); },
     addEventListener(type, handler) { if (type === 'keydown') this.keydown = handler; },
     removeEventListener() {},
   };
@@ -512,6 +514,7 @@ test('intro controller waits for the real transition handler, traps focus, and r
   };
   const controller = introController.init(document, window);
   assert.ok(controller, 'controller initialises');
+  assert.equal(appendedControls.length, 0, 'controller must not append a skip button');
   assert.equal(page.inert, false, 'page stays available until the original handler is registered');
   assert.equal(rootClasses.has('luca-site-ready'), false);
 
@@ -522,14 +525,14 @@ test('intro controller waits for the real transition handler, traps focus, and r
   assert.equal(page.getAttribute('aria-hidden'), 'true');
   assert.equal(overlay.getAttribute('aria-modal'), 'true');
   assert.equal(overlay.getAttribute('data-luca-rive-fallback'), 'true');
-  assert.equal(document.activeElement, skip);
+  assert.equal(document.activeElement, enter);
 
   let prevented = false;
   document.keydown({ key: 'Tab', shiftKey: false, preventDefault() { prevented = true; } });
   assert.equal(prevented, true);
   assert.equal(document.activeElement, enter);
   document.keydown({ key: 'Tab', shiftKey: true, preventDefault() { prevented = true; } });
-  assert.equal(document.activeElement, skip);
+  assert.equal(document.activeElement, enter);
   document.keydown({ key: 'Escape', preventDefault() { prevented = true; } });
   assert.equal(enter.clicks, 1, 'Escape invokes the existing enter action rather than a second dismissal path');
 
@@ -664,7 +667,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.match(html, /luca-site-fix\.css\?v=20261230-story-atmosphere-v9/);
+  assert.match(html, /luca-site-fix\.css\?v=20261231-intro-cta-v11/);
   assert.match(html, /luca-site-fix\.js\?v=20261230-story-atmosphere-v4/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);

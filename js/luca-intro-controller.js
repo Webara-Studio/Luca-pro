@@ -13,15 +13,6 @@
     if (!enter) return null;
     enter.setAttribute('data-luca-intro-enter', '');
 
-    let skip = actions.querySelector('[data-luca-intro-skip]');
-    if (!skip) {
-      skip = documentRef.createElement('button');
-      skip.type = 'button';
-      skip.className = 'luca-intro-skip';
-      skip.textContent = 'Skip intro';
-      actions.appendChild(skip);
-    }
-    skip.setAttribute('data-luca-intro-skip', '');
     if (!main.id) main.id = 'luca-main';
     if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
 
@@ -58,11 +49,11 @@
       });
       visibilityObserver.observe(overlay, { attributes: true, attributeFilter: ['style'] });
       documentRef.documentElement.classList.add('luca-site-ready');
-      skip.focus({ preventScroll: true });
+      enter.focus({ preventScroll: true });
     }
 
     function focusables() {
-      return [enter, skip].filter((element) => element && !element.disabled);
+      return [enter].filter((element) => element && !element.disabled);
     }
 
     function onKeyDown(event) {
