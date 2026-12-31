@@ -113,6 +113,21 @@ test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink',
   assert.match(css, /text-shadow:\s*none\s*!important;/i);
 });
 
+test('The Feeling / What’s On section uses a Luca forest-and-gold surface with legible cream cards', () => {
+  assert.match(html, /class=["']s is-otot-home["']/);
+  assert.ok(html.includes('luca-site-fix.css?v=20261231-luca-music-v17'), 'the branded section background must load the current stylesheet');
+  assert.match(css, /\.s\.is-otot-home\s*\{[^}]*background-color:\s*#17231d;[^}]*background-image:[^}]*radial-gradient[^}]*linear-gradient/s);
+  assert.match(css, /\.s\.is-otot-home\s+\.luca-readable-panel\s*\{[^}]*color:\s*#17231d\s*!important;[^}]*background:\s*rgba\(247,\s*240,\s*226,\s*\.97\)/s);
+});
+
+test('fixed Luca navigation controls remain legible over the forest Feeling section', () => {
+  assert.match(js, /function initFeelingNavContrast/);
+  assert.match(js, /luca-feeling-nav-contrast/);
+  assert.match(css, /\.nav\.luca-feeling-nav-contrast\s+\.luca-audio-toggle:not\(\[aria-pressed="true"\]\)\s*\{[^}]*color:\s*#f7f0e2;[^}]*border-color:\s*#c1a06a;/s);
+  assert.match(css, /\.nav\.luca-feeling-nav-contrast\s+\.nav-ham\s*\{[^}]*color:\s*#f7f0e2;[^}]*border-color:\s*#c1a06a;/s);
+  assert.match(css, /\.nav\.luca-feeling-nav-contrast\s+\.nav-ham canvas\[data-rive-artboard="hamburger"\]\s*\{[^}]*filter:\s*brightness\(0\)\s+invert\(1\)/s);
+});
+
 test('photo-story adds concise image-side copy and switches ink with the moving page surface', () => {
   for (const copy of [
     'Warm light. One more song.',
@@ -640,6 +655,13 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
   assert.doesNotMatch(css, /position:\s*sticky\s*!important/);
 });
 
+test('Luca story photos have rounded, clipped edges within the photo lane', () => {
+  assert.match(html, /id=["']luca-nights["']/);
+  assert.ok(html.includes('luca-site-fix.css?v=20261231-luca-music-v17'), 'the story photo treatment must load the current stylesheet');
+  assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*\{[^}]*border-radius:\s*14px;[^}]*overflow:\s*hidden;/s);
+  assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*>\s*img\s*\{[^}]*border-radius:\s*inherit/s);
+});
+
 test('mobile story background stays dark with a fixed base and keeps story copy light', () => {
   const backgroundAsset = join(root, 'assets/luca-media/luca-story-rainforest-bg.webp');
   const backgroundSource = join(root, 'assets/luca-media/source/luca-story-rainforest-approved.png');
@@ -667,8 +689,8 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.match(html, /luca-site-fix\.css\?v=20261231-luca-music-v13/);
-  assert.match(html, /luca-site-fix\.js\?v=20261231-single-footer-cta-v5/);
+  assert.ok(html.includes('luca-site-fix.css?v=20261231-luca-music-v17'), 'the current Luca site stylesheet must be loaded');
+  assert.match(html, /luca-site-fix\.js\?v=20261231-luca-feeling-contrast-v2/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
   assert.match(css, /to\s*\{[^}]*background-position:\s*3% center;/s);
@@ -744,7 +766,7 @@ test('footer retains the central gold booking button and removes duplicate text 
   assert.equal(primary.removed, false, 'the gold central booking button remains');
   assert.deepEqual(duplicates.map(link => link.removed), [true, true]);
   assert.match(js, /tidySocialDestinations\(\);\s*keepSingleFooterBookingAction\(\);/);
-  assert.match(html, /luca-site-fix\.js\?v=20261231-single-footer-cta-v5/);
+  assert.match(html, /luca-site-fix\.js\?v=20261231-luca-feeling-contrast-v2/);
 });
 
 test('footer warm tide runs only in view and respects reduced motion', () => {

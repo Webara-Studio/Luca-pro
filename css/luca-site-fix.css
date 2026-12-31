@@ -344,6 +344,14 @@ html[data-luca-impact-ink="light"] :is(.is-otot-home,.is-otot-end) .text-eyebrow
 }
 
 /* The horizontal photo story changes from forest to cream as it scrolls. */
+#luca-nights .horizontal-item-img-w {
+  border-radius: 14px;
+  overflow: hidden;
+}
+#luca-nights .horizontal-item-img-w > img {
+  display: block;
+  border-radius: inherit;
+}
 .luca-story-caption {
   display: block;
   max-width: 22rem;
@@ -391,6 +399,26 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
   background: rgba(13,21,17,.9);
   border-color: rgba(193,160,106,.48);
 }
+
+/* Give The Feeling / What’s On a forest surface with a restrained Luca-gold glow. */
+.s.is-otot-home {
+  color: #f7f0e2;
+  background-color: #17231d;
+  background-image:
+    radial-gradient(ellipse at 50% 46%, rgba(193,160,106,.12) 0%, rgba(193,160,106,0) 58%),
+    linear-gradient(145deg, #17231d 0%, #0d1511 68%, #24352c 100%);
+}
+.s.is-otot-home .luca-readable-panel {
+  color: #17231d !important;
+  background: rgba(247,240,226,.97);
+  border-color: rgba(193,160,106,.62);
+  text-shadow: none !important;
+}
+.s.is-otot-home .luca-readable-panel * {
+  color: #17231d !important;
+  text-shadow: none !important;
+}
+
 @media (min-width: 992px) {
   .horizontal-item-w.is-home-6 .luca-story-caption {
     position: absolute;
@@ -462,6 +490,21 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
 .luca-audio-toggle[aria-pressed="true"] { border-color: #c1a06a; background: #c1a06a; color: #0d1511; }
 .luca-audio-toggle[aria-pressed="true"] .luca-audio-icon-play { display: none; }
 .luca-audio-toggle[aria-pressed="true"] .luca-audio-icon-pause { display: block; }
+.nav.luca-feeling-nav-contrast .luca-audio-toggle:not([aria-pressed="true"]) {
+  color: #f7f0e2;
+  border-color: #c1a06a;
+  background: rgba(13,21,17,.82);
+  box-shadow: 0 2px 12px rgba(0,0,0,.24);
+}
+.nav.luca-feeling-nav-contrast .nav-ham {
+  color: #f7f0e2;
+  border-color: #c1a06a;
+  background: rgba(13,21,17,.82);
+  box-shadow: 0 2px 12px rgba(0,0,0,.24);
+}
+.nav.luca-feeling-nav-contrast .nav-ham canvas[data-rive-artboard="hamburger"] {
+  filter: brightness(0) invert(1);
+}
 @media (max-width: 640px) {
   .luca-nav-controls { gap: 6px; }
   .luca-audio-toggle { width: clamp(44px, 13.05vw, 52px); height: clamp(44px, 13.05vw, 52px); }

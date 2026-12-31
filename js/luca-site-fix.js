@@ -274,6 +274,23 @@
     }
   }
 
+  function initFeelingNavContrast() {
+    const section = document.querySelector('.is-otot-home');
+    const nav = document.querySelector('.nav');
+    if (!section || !nav || nav.dataset.lucaFeelingContrastReady === 'true') return;
+
+    nav.dataset.lucaFeelingContrastReady = 'true';
+    const update = () => {
+      const rect = section.getBoundingClientRect();
+      const visible = rect.bottom > 0 && rect.top < (window.innerHeight || document.documentElement.clientHeight);
+      nav.classList.toggle('luca-feeling-nav-contrast', visible);
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
   function repairMenuDownloads() {
     document.querySelectorAll('a[href="#luca-menu-downloads"]').forEach(link => {
       if (link.dataset.lucaMenuScrollReady) return;
@@ -339,6 +356,7 @@
     window.LucaStoryLanes?.init(document, window);
     repairExperienceSections();
     removeRacingResidue();
+    initFeelingNavContrast();
     repairMenuDownloads();
     repairNavigation();
     tidySocialDestinations();
