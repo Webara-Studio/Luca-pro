@@ -152,6 +152,12 @@
     });
   }
 
+  function keepSingleFooterBookingAction() {
+    const primary = document.querySelector('.footer-bg-bottom-btn-w .btn-w[href*="wa.me"]');
+    if (!primary) return;
+    document.querySelectorAll('.footer-links-col a[href*="wa.me"], .footer-legal-links-col a[href*="wa.me"]').forEach(link => link.remove());
+  }
+
   function initFooterHeadlineWave() {
     const heading = document.querySelector('.is-footer .luca-footer-headline');
     if (!heading || heading.dataset.lucaFooterWaveReady === 'true') return;
@@ -336,6 +342,7 @@
     repairMenuDownloads();
     repairNavigation();
     tidySocialDestinations();
+    keepSingleFooterBookingAction();
     initFooterHeadlineWave();
     document.querySelectorAll('.otot-home-text-w, .otot-home-p-w, .horizontal-item-text-w, .horizontal-item-content-w').forEach(el => el.classList.add('luca-readable-panel'));
     repairIntro();

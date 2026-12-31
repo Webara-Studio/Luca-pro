@@ -668,7 +668,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
   assert.match(html, /luca-site-fix\.css\?v=20261231-intro-cta-v11/);
-  assert.match(html, /luca-site-fix\.js\?v=20261230-story-atmosphere-v4/);
+  assert.match(html, /luca-site-fix\.js\?v=20261231-single-footer-cta-v5/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
   assert.match(css, /to\s*\{[^}]*background-position:\s*3% center;/s);
@@ -718,6 +718,33 @@ test('footer booking button remains horizontal and legible at all viewport width
   assert.match(css, /\.footer-bg-bottom-btn-w\s+\.btn-text\s*\{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.footer-bg-bottom-btn-w\s+\.btn-text\s*\{[^}]*font-size:\s*12px/s);
   assert.match(css, /\.footer-bg-bottom-btn-w\s*>\s*\.btn-w\s*\{[^}]*min-height:\s*44px/s);
+});
+
+test('footer retains the central gold booking button and removes duplicate text links', () => {
+  const start = js.indexOf('function keepSingleFooterBookingAction() {');
+  const end = js.indexOf('\n  }', start) + '\n  }'.length;
+  const source = start >= 0 ? js.slice(start, end) : '';
+  assert.ok(source, 'single footer booking action cleanup should be present');
+
+  const primary = { removed: false, remove() { this.removed = true; } };
+  const duplicates = [
+    { removed: false, remove() { this.removed = true; } },
+    { removed: false, remove() { this.removed = true; } }
+  ];
+  const document = {
+    querySelector(selector) {
+      return selector === '.footer-bg-bottom-btn-w .btn-w[href*="wa.me"]' ? primary : null;
+    },
+    querySelectorAll(selector) {
+      return selector === '.footer-links-col a[href*="wa.me"], .footer-legal-links-col a[href*="wa.me"]' ? duplicates : [];
+    }
+  };
+  new Function('document', `${source}; return keepSingleFooterBookingAction;`)(document)();
+
+  assert.equal(primary.removed, false, 'the gold central booking button remains');
+  assert.deepEqual(duplicates.map(link => link.removed), [true, true]);
+  assert.match(js, /tidySocialDestinations\(\);\s*keepSingleFooterBookingAction\(\);/);
+  assert.match(html, /luca-site-fix\.js\?v=20261231-single-footer-cta-v5/);
 });
 
 test('footer warm tide runs only in view and respects reduced motion', () => {
