@@ -19,6 +19,8 @@ const introController = existsSync(introControllerPath) ? require(introControlle
 const introSource = existsSync(introControllerPath) ? readFileSync(introControllerPath, 'utf8') : '';
 const navigationControllerPath = join(root, 'js/luca-navigation-controller.js');
 const navigationController = existsSync(navigationControllerPath) ? require(navigationControllerPath) : null;
+const scrollTopControllerPath = join(root, 'js/luca-scroll-top-controller.js');
+const scrollTopController = existsSync(scrollTopControllerPath) ? require(scrollTopControllerPath) : null;
 
 test('native Luca Rive assets are loaded by the site runtime and used in Luca sections', () => {
   for (const [file, artboard, machine] of [
@@ -42,7 +44,58 @@ test('site loads the Luca repair layer after existing site scripts', () => {
   assert.match(html, /luca-site-fix\.js/);
   assert.match(html, /luca-intro-controller\.js/);
   assert.match(html, /luca-navigation-controller\.js/);
+  assert.match(html, /luca-scroll-top-controller\.js\?v=20270101-luca-scroll-top-v1/);
+  assert.match(js, /LucaScrollTopController\?\.init\(brand,\s*window\)/);
   assert.match(riveRuntime, /data-luca-transition-ready/);
+});
+
+test('clicking the Luca header logo animates a slow scroll back to the page top', () => {
+  assert.ok(scrollTopController, 'the scroll-to-top controller must be available');
+  const listeners = new Map();
+  const calls = [];
+  const brand = {
+    getAttribute: name => name === 'href' ? '/' : null,
+    addEventListener: (type, handler) => listeners.set(type, handler),
+    removeEventListener: type => listeners.delete(type)
+  };
+  const browser = {
+    location: { href: 'https://luca-accra-webara1.vercel.app/', pathname: '/' },
+    matchMedia: () => ({ matches: false }),
+    lenis: { scrollTo: (target, options) => calls.push({ target, options }) }
+  };
+  scrollTopController.init(brand, browser);
+  const event = { button: 0, preventDefault() { this.defaultPrevented = true; } };
+  listeners.get('click')(event);
+
+  assert.equal(event.defaultPrevented, true, 'the home logo should not reload the page');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].target, 0);
+  assert.ok(calls[0].options.duration >= 1.5, 'the return journey should feel deliberately unhurried');
+  assert.equal(typeof calls[0].options.easing, 'function');
+});
+
+test('the Luca logo scroll-to-top respects reduced-motion preference', () => {
+  assert.ok(scrollTopController, 'the scroll-to-top controller must be available');
+  const listeners = new Map();
+  const calls = [];
+  const brand = {
+    getAttribute: name => name === 'href' ? '/' : null,
+    addEventListener: (type, handler) => listeners.set(type, handler),
+    removeEventListener: type => listeners.delete(type)
+  };
+  const browser = {
+    location: { href: 'https://luca-accra-webara1.vercel.app/', pathname: '/' },
+    matchMedia: query => ({ matches: query === '(prefers-reduced-motion: reduce)' }),
+    lenis: { scrollTo: (target, options) => calls.push({ target, options }) }
+  };
+  scrollTopController.init(brand, browser);
+  const event = { button: 0, preventDefault() { this.defaultPrevented = true; } };
+  listeners.get('click')(event);
+
+  assert.equal(event.defaultPrevented, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].target, 0);
+  assert.equal(calls[0].options.immediate, true);
 });
 
 test('the first-visit intro stays open until the visitor activates it', () => {
