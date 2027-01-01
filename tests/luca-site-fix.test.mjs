@@ -844,6 +844,8 @@ test('footer retains the central gold booking button and removes duplicate text 
   const end = js.indexOf('\n  }', start) + '\n  }'.length;
   const source = start >= 0 ? js.slice(start, end) : '';
   assert.ok(source, 'single footer booking action cleanup should be present');
+  assert.match(html, /© 2027 Luca, Accra\./, 'footer copyright should use the current year');
+  assert.doesNotMatch(html, /© 2026 Luca, Accra\./, 'the previous footer year should be removed');
 
   const primary = { removed: false, remove() { this.removed = true; } };
   const duplicates = [
