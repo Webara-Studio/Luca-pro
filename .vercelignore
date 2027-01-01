@@ -3,3 +3,11 @@
 /.vercel/
 /.rive-work/
 /.env*
+/assets/luca-media/source/luca-hero-user-supplied.mov
+/node_modules/
+/.next/
+/.cache/
+/.turbo/
+/coverage/
+/tests/
+/docs/

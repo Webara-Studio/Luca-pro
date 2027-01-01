@@ -25,23 +25,50 @@
     if (priority) img.fetchPriority = 'high';
   };
 
-  const makePicture = () => {
-    const picture = document.createElement('picture');
-    picture.className = 'luca-hero-portrait';
-    const mobile = document.createElement('source');
-    mobile.media = '(max-width: 640px)';
-    mobile.srcset = media + 'hero-portrait-mobile.webp';
-    const img = document.createElement('img');
-    setImage(img, 'hero-portrait.webp', 'A guest enjoying an evening at Luca', true);
-    picture.append(mobile, img);
-    return picture;
+  const makeHeroVideo = () => {
+    const frame = document.createElement('div');
+    frame.className = 'luca-hero-portrait';
+
+    const card = document.createElement('div');
+    card.className = 'luca-hero-video-card';
+
+    const video = document.createElement('video');
+    video.className = 'luca-hero-video';
+    video.id = 'luca-hero-video';
+    video.dataset.lucaHeroVideo = '';
+    video.src = media + 'hero-speakeasy-loop.mp4';
+    video.poster = media + 'hero-speakeasy-loop-poster.webp';
+    video.preload = 'none';
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('loop', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    video.tabIndex = -1;
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'luca-hero-video-toggle';
+    toggle.dataset.lucaHeroVideoToggle = '';
+    toggle.setAttribute('aria-controls', video.id);
+    toggle.setAttribute('aria-label', 'Play Luca hero video');
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.hidden = true;
+
+    card.append(video, toggle);
+    frame.append(card);
+    return frame;
   };
 
   function repairHero() {
     const hero = document.querySelector('.home-hero .c.home-hero');
     if (!hero || hero.querySelector('.luca-hero-portrait')) return;
     hero.classList.add('luca-hero-stage');
-    hero.prepend(makePicture());
+    const heroVideo = makeHeroVideo();
+    hero.prepend(heroVideo);
+    window.LucaHeroVideoController?.init(heroVideo, window);
     const copy = document.createElement('div');
     copy.className = 'luca-hero-copy';
     copy.innerHTML = '<p class="luca-hero-kicker">AFRO-LATIN · ACCRA</p><h1>A night made to unfold slowly.</h1><p>Good food, thoughtful drinks and music after dark.</p><a href="https://cleochuslifestyle.com/luca#reserve" target="_blank" rel="noopener noreferrer">Reserve a table <span aria-hidden="true">↗</span></a>';

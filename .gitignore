@@ -7,3 +7,4 @@ node_modules/
 .claude/settings.local.json
 .vercel
 .env*
+assets/luca-media/source/luca-hero-user-supplied.mov
