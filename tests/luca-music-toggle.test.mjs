@@ -110,7 +110,7 @@ test('the uploaded Luca music asset and cache-versioned control are present', ()
   assert.ok(existsSync(assetPath), 'the supplied music must be included in the site assets');
   assert.ok(statSync(assetPath).size > 0, 'the music asset must not be empty');
   assert.ok(html.includes('luca-music-toggle.js?v=20261231-luca-music-v1'), 'the cache-versioned toggle script must be loaded');
-  assert.ok(html.includes('luca-site-fix.css?v=20261231-luca-music-v17'), 'the new navigation-control styles must be loaded');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the new navigation-control styles must be loaded');
   assert.match(css, /\.luca-nav-controls\s*\{/);
   assert.match(css, /\.luca-audio-toggle\s*\{/);
   assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.luca-audio-toggle\s*\{[^}]*width:\s*clamp\(\s*44px\s*,\s*13\.05vw\s*,\s*52px\s*\)/, 'the audio and menu targets should stay visually aligned on phones');

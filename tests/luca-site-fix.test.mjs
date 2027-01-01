@@ -45,6 +45,28 @@ test('site loads the Luca repair layer after existing site scripts', () => {
   assert.match(riveRuntime, /data-luca-transition-ready/);
 });
 
+test('Luca typography maps the Cleo menu reference to matching font roles', () => {
+  for (const family of ['Cormorant+Garamond', 'DM+Mono', 'Gochi+Hand', 'Plus+Jakarta+Sans', 'Space+Mono']) {
+    assert.ok(html.includes(family), `missing reference type family ${family}`);
+  }
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the font-role stylesheet must load the current version');
+  assert.ok(css.includes('--luca-font-display: "Cormorant Garamond", Georgia, serif;'));
+  assert.ok(css.includes('--luca-font-category: "Gochi Hand", cursive;'));
+  assert.ok(css.includes('--luca-font-body: "DM Mono", ui-monospace, monospace;'));
+  assert.ok(css.includes('--luca-font-label: "Space Mono", ui-monospace, monospace;'));
+  assert.ok(css.includes('--luca-font-ui: "Plus Jakarta Sans", Arial, sans-serif;'));
+  assert.ok(css.includes('font-family: var(--luca-font-display) !important;'));
+  assert.ok(css.includes('font-family: var(--luca-font-category) !important;'));
+  assert.ok(css.includes('font-family: var(--luca-font-body) !important;'));
+  assert.ok(css.includes('font-family: var(--luca-font-label) !important;'));
+  assert.ok(css.includes('body :is(h1,h2,h3,h4):not(.screen-reader) * {'), 'display headings must carry their chosen family into nested spans');
+  assert.ok(css.includes('body p *,'), 'body copy must keep its role when marked-up words are nested');
+  assert.ok(css.includes('.luca-values-copy,'), 'brand-about copy must use the supporting UI family');
+  const genericHeading = css.indexOf('body :is(h2,h3,h4):not(.screen-reader):not(.text-title-small-label):not(.text-impact-reg-brier):not(.text-impact-reg-mona) {');
+  const categoryHeading = css.indexOf('.is-otot-home :is(.text-impact-reg-brier,.text-impact-reg-mona)');
+  assert.ok(genericHeading >= 0 && categoryHeading > genericHeading, 'the playful heading role must override the generic display role');
+});
+
 test('hero uses the approved Luca portrait, with a reduced mobile derivative', () => {
   assert.match(js, /hero-portrait\.webp/);
   assert.match(js, /hero-portrait-mobile\.webp/);
@@ -106,8 +128,8 @@ test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink',
   assert.match(html, /Good food,\s*<strong>good company<\/strong>\.\s+Afro-Latin plates, cocktails and music after dark\./);
   assert.ok(css.includes('html[data-luca-impact-ink="dark"] :is(.is-otot-home,.is-otot-end) :is(.text-impact-reg-brier,.text-impact-reg-mona,.text-body-reg-mona)'));
   assert.ok(css.includes('html[data-luca-impact-ink="light"] :is(.is-otot-home,.is-otot-end) :is(.text-impact-reg-brier,.text-impact-reg-mona,.text-body-reg-mona)'));
-  assert.match(css, /font-family:\s*Brier,\s*Georgia,\s*serif\s*!important/i);
-  assert.match(css, /font-family:\s*Mona Sans Variable,\s*Arial,\s*sans-serif\s*!important/i);
+  assert.match(css, /font-family:\s*var\(--luca-font-display\)\s*!important/i);
+  assert.match(css, /font-family:\s*var\(--luca-font-body\)\s*!important/i);
   assert.match(css, /color:\s*#17231d\s*!important;/i);
   assert.match(css, /color:\s*#f7f0e2\s*!important;/i);
   assert.match(css, /text-shadow:\s*none\s*!important;/i);
@@ -115,7 +137,7 @@ test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink',
 
 test('The Feeling / What’s On section uses a Luca forest-and-gold surface with legible cream cards', () => {
   assert.match(html, /class=["']s is-otot-home["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20261231-luca-music-v17'), 'the branded section background must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the branded section background must load the current stylesheet');
   assert.match(css, /\.s\.is-otot-home\s*\{[^}]*background-color:\s*#17231d;[^}]*background-image:[^}]*radial-gradient[^}]*linear-gradient/s);
   assert.match(css, /\.s\.is-otot-home\s+\.luca-readable-panel\s*\{[^}]*color:\s*#17231d\s*!important;[^}]*background:\s*rgba\(247,\s*240,\s*226,\s*\.97\)/s);
 });
@@ -657,7 +679,7 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
 
 test('Luca story photos have rounded, clipped edges within the photo lane', () => {
   assert.match(html, /id=["']luca-nights["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20261231-luca-music-v17'), 'the story photo treatment must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the story photo treatment must load the current stylesheet');
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*\{[^}]*border-radius:\s*14px;[^}]*overflow:\s*hidden;/s);
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*>\s*img\s*\{[^}]*border-radius:\s*inherit/s);
 });
@@ -689,7 +711,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.ok(html.includes('luca-site-fix.css?v=20261231-luca-music-v17'), 'the current Luca site stylesheet must be loaded');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the current Luca site stylesheet must be loaded');
   assert.match(html, /luca-site-fix\.js\?v=20261231-luca-feeling-contrast-v2/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);

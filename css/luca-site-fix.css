@@ -306,17 +306,20 @@ html[data-luca-impact-ink="light"] .impact-content-w.is-home .text-eyebrow * {
 }
 .is-horizontal-track .text-eyebrow { color: #e5bd7d !important; text-shadow: 0 2px 8px rgba(13,21,17,.95); }
 
-/* Keep Luca’s editorial type pairing: Brier display, Mona Sans supporting copy. */
+/* Match the menu reference’s editorial display and monospaced body roles. */
 :is(.is-otot-home,.is-otot-end) .text-impact-reg-brier,
 :is(.is-otot-home,.is-otot-end) .text-impact-reg-brier * {
-  font-family: Brier, Georgia, serif !important;
-  font-weight: 700;
+  font-family: var(--luca-font-display) !important;
+  font-weight: 400;
 }
 :is(.is-otot-home,.is-otot-end) .text-impact-reg-mona,
-:is(.is-otot-home,.is-otot-end) .text-impact-reg-mona *,
+:is(.is-otot-home,.is-otot-end) .text-impact-reg-mona * {
+  font-family: var(--luca-font-display) !important;
+  font-weight: 400;
+}
 :is(.is-otot-home,.is-otot-end) .text-body-reg-mona,
 :is(.is-otot-home,.is-otot-end) .text-body-reg-mona * {
-  font-family: Mona Sans Variable, Arial, sans-serif !important;
+  font-family: var(--luca-font-body) !important;
 }
 html[data-luca-impact-ink="dark"] :is(.is-otot-home,.is-otot-end) :is(.text-impact-reg-brier,.text-impact-reg-mona,.text-body-reg-mona),
 html[data-luca-impact-ink="dark"] :is(.is-otot-home,.is-otot-end) :is(.text-impact-reg-brier,.text-impact-reg-mona,.text-body-reg-mona) *,
@@ -848,4 +851,80 @@ html.luca-site-ready .transition-w { display: flex !important; background-color:
     animation: none;
     text-shadow: none;
   }
+}
+
+/* Typography roles sampled from the Luca menu reference. */
+:root {
+  --luca-font-display: "Cormorant Garamond", Georgia, serif;
+  --luca-font-category: "Gochi Hand", cursive;
+  --luca-font-body: "DM Mono", ui-monospace, monospace;
+  --luca-font-label: "Space Mono", ui-monospace, monospace;
+  --luca-font-ui: "Plus Jakarta Sans", Arial, sans-serif;
+}
+body {
+  font-family: var(--luca-font-body);
+}
+body h1:not(.screen-reader) {
+  font-family: var(--luca-font-display) !important;
+  font-weight: 300 !important;
+}
+body :is(h2,h3,h4):not(.screen-reader):not(.text-title-small-label):not(.text-impact-reg-brier):not(.text-impact-reg-mona) {
+  font-family: var(--luca-font-display) !important;
+  font-weight: 400 !important;
+}
+body .text-title-lg-mona,
+body .text-title-lg-mona * {
+  font-family: var(--luca-font-display) !important;
+  font-weight: 400 !important;
+}
+body :is(h1,h2,h3,h4):not(.screen-reader) * {
+  font-family: inherit !important;
+  font-weight: inherit !important;
+}
+body p,
+body p *,
+.text-body-reg-mona,
+.text-body-reg-mona *,
+.otot-home-p-w,
+.otot-home-p-w *,
+.luca-readable-panel,
+.luca-readable-panel *,
+.luca-story-caption,
+.luca-story-caption *,
+.luca-photo-caption,
+.luca-photo-caption * {
+  font-family: var(--luca-font-body) !important;
+}
+.text-eyebrow,
+.text-eyebrow * {
+  font-family: var(--luca-font-body) !important;
+}
+.nav-menu-link-w,
+.nav-menu-link-w *,
+.text-link-w,
+.text-link-w *,
+.btn-w,
+.btn-w *,
+.text-title-small-label,
+.text-title-small-label * {
+  font-family: var(--luca-font-label) !important;
+}
+.luca-menu-enquiry,
+.luca-menu-enquiry *,
+.luca-visit-button,
+.luca-visit-button *,
+.luca-visit-link,
+.luca-visit-link *,
+.luca-visit-note,
+.luca-visit-note *,
+.luca-values-copy,
+.luca-values-copy *,
+.g-text-para-w.is-exe,
+.g-text-para-w.is-exe * {
+  font-family: var(--luca-font-ui) !important;
+}
+.is-otot-home :is(.text-impact-reg-brier,.text-impact-reg-mona),
+.is-otot-home :is(.text-impact-reg-brier,.text-impact-reg-mona) * {
+  font-family: var(--luca-font-category) !important;
+  font-weight: 400 !important;
 }
