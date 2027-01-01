@@ -1,0 +1,84 @@
+{
+  "source": {
+    "file": "source/luca-logo-user-supplied.jpg",
+    "dimensions_px": [
+      1280,
+      640
+    ],
+    "format": "JPEG",
+    "background": "flat black"
+  },
+  "method": "Deterministic matte extraction: brightness-derived alpha on the black background; original cream pixels represented by #f3e6d6; no redraw or AI alteration.",
+  "assets": [
+    {
+      "file": "luca-logo-lockup.png",
+      "dimensions_px": [
+        1048,
+        424
+      ],
+      "bytes": 69441,
+      "format": "PNG with transparency",
+      "use": "Complete supplied emblem and lettering for the repeating intro animation."
+    },
+    {
+      "file": "luca-logo-icon.png",
+      "dimensions_px": [
+        240,
+        260
+      ],
+      "bytes": 25215,
+      "format": "PNG with transparency",
+      "use": "Compact icon-only placements, including the mobile header and favicon source."
+    },
+    {
+      "file": "luca-logo-wordmark.png",
+      "dimensions_px": [
+        1048,
+        280
+      ],
+      "bytes": 40839,
+      "format": "PNG with transparency",
+      "use": "Desktop header wordmark only; exact supplied lettering, separated from the emblem."
+    },
+    {
+      "file": "luca-favicon.png",
+      "dimensions_px": [
+        64,
+        64
+      ],
+      "bytes": 4032,
+      "format": "PNG, rounded dark-green field with cream icon",
+      "use": "Browser favicon and app icon based on the supplied emblem."
+    },
+    {
+      "file": "luca-app-icon-180.png",
+      "dimensions_px": [
+        180,
+        180
+      ],
+      "bytes": 14619,
+      "format": "PNG, rounded dark-green field with cream icon",
+      "use": "Apple touch icon based on the supplied emblem."
+    },
+    {
+      "file": "luca-app-icon-192.png",
+      "dimensions_px": [
+        192,
+        192
+      ],
+      "bytes": 15962,
+      "format": "PNG, rounded dark-green field with cream icon",
+      "use": "Web app icon based on the supplied emblem."
+    },
+    {
+      "file": "luca-app-icon-512.png",
+      "dimensions_px": [
+        512,
+        512
+      ],
+      "bytes": 44873,
+      "format": "PNG, rounded dark-green field with cream icon",
+      "use": "High-resolution web app icon based on the supplied emblem."
+    }
+  ]
+}

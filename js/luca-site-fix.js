@@ -96,7 +96,7 @@
     if (brand) {
       brand.title = 'Luca home';
       brand.setAttribute('aria-label', 'Luca home');
-      brand.innerHTML = '<span class="luca-brand-mark">LUCA</span>';
+      brand.innerHTML = '<span class="luca-header-logo" aria-hidden="true"><img class="luca-header-logo-icon" src="/assets/luca-brand/luca-logo-icon.png" alt="" width="240" height="260"><img class="luca-header-logo-wordmark" src="/assets/luca-brand/luca-logo-wordmark.png" alt="" width="1048" height="280"></span>';
     }
     document.querySelectorAll('[data-rive-ln4], .page-ln4-svg').forEach(el => {
       el.classList.add('luca-no-racing');

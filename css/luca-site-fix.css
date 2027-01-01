@@ -44,6 +44,49 @@ img[src*="helm" i], img[srcset*="helm" i], img[alt*="helmet" i] {
 }
 .luca-brand-mark-small { min-width: 0; min-height: 0; font-size: 19px; }
 
+/* Faithful derivatives of the supplied LUCA mark for the responsive header. */
+.nav-brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.nav-brand-link .nav-brand {
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: 44px;
+}
+.luca-header-logo {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: .48rem;
+  min-height: 44px;
+  height: 100%;
+  padding-inline: 10px;
+  border-radius: 999px;
+  background: #17231d;
+}
+.luca-header-logo-icon,
+.luca-header-logo-wordmark {
+  display: block;
+  width: auto;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+.luca-header-logo-icon { height: 34px; }
+.luca-header-logo-wordmark { height: 22px; }
+@media (max-width: 991px) {
+  .nav-brand-link { display: flex !important; flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 640px) {
+  .nav-brand-link .nav-brand,
+  .luca-header-logo { height: 44px; }
+  .luca-header-logo { gap: 0; min-width: 44px; padding-inline: 0; justify-content: center; }
+  .luca-header-logo-icon { height: 32px; }
+  .luca-header-logo-wordmark { display: none; }
+}
+
 .home-hero.luca-hero-stage { isolation: isolate; }
 .home-hero .luca-hero-portrait {
   position: absolute;
@@ -539,7 +582,7 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
   .home-hero .luca-hero-portrait img { max-width: min(68vw, 680px); }
 }
 
-/* Keep the Rive transition runtime, but let the visible intro use one warm wordmark. */
+/* Keep the Rive transition runtime and reveal the exact supplied LUCA lock-up. */
 .transition-w::before {
   content: "";
   position: absolute;
@@ -551,18 +594,16 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
   transition: opacity 140ms ease-out;
 }
 .transition-w::after {
-  content: "LUCA";
+  content: "";
   display: block;
-  width: max-content;
+  width: min(72vw, 560px);
+  aspect-ratio: 1048 / 424;
   position: absolute;
   z-index: 4;
   top: 42%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: #c1a06a;
-  font: 800 clamp(3.5rem, 16vw, 6.5rem)/1 Georgia, 'Times New Roman', serif;
-  letter-spacing: .18em;
-  white-space: nowrap;
+  background: url('/assets/luca-brand/luca-logo-lockup.png') center / contain no-repeat;
   pointer-events: none;
   animation: luca-intro-wordmark-write 3.6s ease-in-out infinite;
 }

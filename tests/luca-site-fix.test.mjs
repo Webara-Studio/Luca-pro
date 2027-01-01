@@ -55,7 +55,7 @@ test('Luca typography maps the Cleo menu reference to matching font roles', () =
   for (const family of ['Cormorant+Garamond', 'DM+Mono', 'Gochi+Hand', 'Plus+Jakarta+Sans', 'Space+Mono']) {
     assert.ok(html.includes(family), `missing reference type family ${family}`);
   }
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the font-role stylesheet must load the current version');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v1'), 'the font-role stylesheet must load the current version');
   assert.ok(css.includes('--luca-font-display: "Cormorant Garamond", Georgia, serif;'));
   assert.ok(css.includes('--luca-font-category: "Gochi Hand", cursive;'));
   assert.ok(css.includes('--luca-font-body: "DM Mono", ui-monospace, monospace;'));
@@ -143,7 +143,7 @@ test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink',
 
 test('The Feeling / What’s On section uses a Luca forest-and-gold surface with legible cream cards', () => {
   assert.match(html, /class=["']s is-otot-home["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the branded section background must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v1'), 'the branded section background must load the current stylesheet');
   assert.match(css, /\.s\.is-otot-home\s*\{[^}]*background-color:\s*#17231d;[^}]*background-image:[^}]*radial-gradient[^}]*linear-gradient/s);
   assert.match(css, /\.s\.is-otot-home\s+\.luca-readable-panel\s*\{[^}]*color:\s*#17231d\s*!important;[^}]*background:\s*rgba\(247,\s*240,\s*226,\s*\.97\)/s);
 });
@@ -381,16 +381,49 @@ test('Luca project metadata and source links are canonical, inactive inherited b
 
 test('Luca identity includes local favicon and app manifest rather than inherited marks', () => {
   const manifestPath = join(root, 'site.webmanifest');
-  const faviconPath = join(root, 'assets/luca-favicon.svg');
+  const faviconPath = join(root, 'assets/luca-brand/luca-favicon.png');
   assert.ok(existsSync(manifestPath), 'site manifest must exist');
   assert.ok(existsSync(faviconPath), 'local Luca favicon must exist');
-  assert.match(html, /<link rel="icon" href="\/assets\/luca-favicon\.svg"/);
+  assert.match(html, /<link rel="icon" href="\/assets\/luca-brand\/luca-favicon\.png" type="image\/png"/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/assets\/luca-brand\/luca-app-icon-180\.png" sizes="180x180"/);
   assert.match(html, /<link rel="manifest" href="\/site\.webmanifest"/);
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   assert.equal(manifest.name, 'Luca — Afro-Latin Speakeasy · Accra');
   assert.equal(manifest.short_name, 'Luca');
-  assert.equal(manifest.icons[0].src, '/assets/luca-favicon.svg');
+  assert.deepEqual(manifest.icons.map(icon => [icon.src, icon.sizes]), [
+    ['/assets/luca-brand/luca-app-icon-192.png', '192x192'],
+    ['/assets/luca-brand/luca-app-icon-512.png', '512x512']
+  ]);
   assert.doesNotMatch(html, /(?:favicon|webclip)[^\"']*lando|(?:favicon|webclip)[^\"']*norris/i);
+});
+
+test('supplied LUCA logo derivatives are transparent and wired into intro and responsive header', () => {
+  const assets = [
+    ['luca-logo-lockup.png', 1048, 424],
+    ['luca-logo-icon.png', 240, 260],
+    ['luca-logo-wordmark.png', 1048, 280],
+    ['luca-favicon.png', 64, 64],
+    ['luca-app-icon-180.png', 180, 180],
+    ['luca-app-icon-192.png', 192, 192],
+    ['luca-app-icon-512.png', 512, 512]
+  ];
+  for (const [file, width, height] of assets) {
+    const bytes = readFileSync(join(root, 'assets/luca-brand', file));
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${file} must be a PNG`);
+    assert.equal(bytes.readUInt32BE(16), width, `${file} width`);
+    assert.equal(bytes.readUInt32BE(20), height, `${file} height`);
+    assert.equal(bytes[25], 6, `${file} must retain an RGBA alpha channel`);
+  }
+  assert.ok(existsSync(join(root, 'assets/luca-brand/source/luca-logo-user-supplied.jpg')));
+  assert.match(css, /background:\s*url\('\/assets\/luca-brand\/luca-logo-lockup\.png'\)\s+center\s*\/\s*contain\s+no-repeat/);
+  assert.match(css, /\.luca-header-logo\s*\{[^}]*background:\s*#17231d;/s, 'the cream mark must stay legible on the light page surface');
+  assert.match(js, /luca-header-logo-icon[^>]+luca-logo-icon\.png/);
+  assert.match(js, /luca-header-logo-wordmark[^>]+luca-logo-wordmark\.png/);
+  const logoCss = css.slice(css.indexOf('/* Faithful derivatives of the supplied LUCA mark'), css.indexOf('.home-hero.luca-hero-stage'));
+  assert.match(logoCss, /@media \(max-width: 640px\)[\s\S]*?\.luca-header-logo-wordmark\s*\{\s*display:\s*none;/);
+  assert.match(html, /luca-site-fix\.css\?v=20270101-luca-brand-mark-v1/);
+  assert.match(html, /luca-site-fix\.js\?v=20270101-luca-brand-mark-v1/);
+  assert.match(html, /rel="preload" as="image" href="\/assets\/luca-brand\/luca-logo-lockup\.png"/);
 });
 
 test('mobile hero uses a single high-contrast Luca wordmark', () => {
@@ -522,6 +555,7 @@ test('mobile intro has one enter action, keyboard dismissal, and a fail-open pat
 test('the intro wordmark loops through a draw, hold and wipe cycle', () => {
   const introWordmark = css.slice(css.indexOf('.transition-w::after'), css.indexOf('@keyframes luca-loader-reveal'));
   assert.match(introWordmark, /animation:\s*luca-intro-wordmark-write\s+3\.6s\s+ease-in-out\s+infinite/);
+  assert.match(introWordmark, /luca-logo-lockup\.png/, 'the exact supplied logo lock-up must be revealed, not typed replacement text');
   assert.match(introWordmark, /@keyframes luca-intro-wordmark-write\s*\{[\s\S]*?18%\s*\{[\s\S]*?68%,\s*76%\s*\{[\s\S]*?100%\s*\{/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.transition-w::after\s*\{[^}]*animation:\s*none;/s);
 });
@@ -715,7 +749,7 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
 
 test('Luca story photos have rounded, clipped edges within the photo lane', () => {
   assert.match(html, /id=["']luca-nights["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the story photo treatment must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v1'), 'the story photo treatment must load the current stylesheet');
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*\{[^}]*border-radius:\s*14px;[^}]*overflow:\s*hidden;/s);
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*>\s*img\s*\{[^}]*border-radius:\s*inherit/s);
 });
@@ -747,8 +781,8 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the current Luca site stylesheet must be loaded');
-  assert.match(html, /luca-site-fix\.js\?v=20261231-luca-feeling-contrast-v2/);
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v1'), 'the current Luca site stylesheet must be loaded');
+  assert.match(html, /luca-site-fix\.js\?v=20270101-luca-brand-mark-v1/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
   assert.match(css, /to\s*\{[^}]*background-position:\s*3% center;/s);
@@ -824,7 +858,7 @@ test('footer retains the central gold booking button and removes duplicate text 
   assert.equal(primary.removed, false, 'the gold central booking button remains');
   assert.deepEqual(duplicates.map(link => link.removed), [true, true]);
   assert.match(js, /tidySocialDestinations\(\);\s*keepSingleFooterBookingAction\(\);/);
-  assert.match(html, /luca-site-fix\.js\?v=20261231-luca-feeling-contrast-v2/);
+  assert.match(html, /luca-site-fix\.js\?v=20270101-luca-brand-mark-v1/);
 });
 
 test('footer warm tide runs only in view and respects reduced motion', () => {
