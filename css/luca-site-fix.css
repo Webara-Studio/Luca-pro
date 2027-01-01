@@ -217,6 +217,22 @@ canvas.gl, .gl-canvas, .gl-background, .gl-wrap { display: none !important; }
 @keyframes luca-ticker { to { transform: translateX(-50%); } }
 
 .luca-table-feature img { object-fit: cover; }
+#luca-table .exe-cta-img-w {
+  border-radius: 14px;
+  overflow: hidden;
+}
+#luca-table .exe-cta-img-w > img {
+  display: block;
+  border-radius: inherit;
+}
+#luca-table .exe-cta-sticker-w > img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: 14px;
+}
 .luca-values-copy { max-width: 36rem; margin: 1.5rem auto 0; text-align: center; }
 .luca-photo-card {
   overflow: hidden;
