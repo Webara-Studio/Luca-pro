@@ -14,9 +14,10 @@ const css = readFileSync(join(root, 'css/luca-site-fix.css'), 'utf8');
 const musicToggle = existsSync(modulePath) ? require(modulePath) : null;
 
 class FakeElement {
-  constructor(tagName, rejectPlay = false) {
+  constructor(tagName, rejectPlay = false, pendingPlayCount = 0) {
     this.tagName = tagName.toUpperCase();
     this.rejectPlay = rejectPlay;
+    this.pendingPlayCount = pendingPlayCount;
     this.attributes = new Map();
     this.children = [];
     this.listeners = new Map();
@@ -72,6 +73,7 @@ class FakeElement {
       return Promise.reject(new Error('play was rejected'));
     }
     this.paused = false;
+    if (this.playCalls <= this.pendingPlayCount) return new Promise(() => {});
     await this.dispatch('play');
     return undefined;
   }
@@ -83,7 +85,7 @@ class FakeElement {
   }
 }
 
-function createHarness({ rejectPlay = false } = {}) {
+function createHarness({ rejectPlay = false, pendingPlayCount = 0 } = {}) {
   const parent = new FakeElement('div');
   const reserve = new FakeElement('a');
   const menuButton = new FakeElement('button');
@@ -105,7 +107,7 @@ function createHarness({ rejectPlay = false } = {}) {
       return undefined;
     },
     createElement(tagName) {
-      const element = new FakeElement(tagName, tagName === 'audio' && rejectPlay);
+      const element = new FakeElement(tagName, tagName === 'audio' && rejectPlay, tagName === 'audio' ? pendingPlayCount : 0);
       created.push(element);
       return element;
     },
@@ -122,8 +124,8 @@ function createHarness({ rejectPlay = false } = {}) {
 test('the uploaded Luca music asset and cache-versioned control are present', () => {
   assert.ok(existsSync(assetPath), 'the supplied music must be included in the site assets');
   assert.ok(statSync(assetPath).size > 0, 'the music asset must not be empty');
-  assert.ok(html.includes('luca-music-toggle.js?v=20270101-luca-music-v2'), 'the cache-versioned toggle script must be loaded');
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the new navigation-control styles must be loaded');
+  assert.ok(html.includes('luca-music-toggle.js?v=20270101-luca-music-v3'), 'the cache-versioned toggle script must be loaded');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the new navigation-control styles must be loaded');
   assert.match(css, /\.luca-nav-controls\s*\{/);
   assert.match(css, /\.luca-audio-toggle\s*\{/);
   assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.luca-audio-toggle\s*\{[^}]*width:\s*clamp\(\s*44px\s*,\s*13\.05vw\s*,\s*52px\s*\)/, 'the audio and menu targets should stay visually aligned on phones');
@@ -156,17 +158,29 @@ test('initialisation starts music automatically and keeps an accessible toggle b
   assert.equal(musicToggle.init(harness.document, {}), null, 'initialisation should not add duplicate toggles');
 });
 
-test('the intro entry gesture retries playback when autoplay is blocked', async () => {
+test('the intro pointer gesture retries playback when autoplay is blocked', async () => {
   assert.ok(musicToggle, 'the music toggle module must be available');
   const harness = createHarness({ rejectPlay: 1 });
-  const { button, audio } = musicToggle.init(harness.document, {});
+  const { button, audio } = musicToggle.init(harness.document, { PointerEvent: function PointerEvent() {} });
 
   assert.equal(audio.paused, true, 'the simulated browser blocks the initial autoplay attempt');
-  assert.equal(button.getAttribute('data-luca-music-error'), null, 'expected autoplay policy rejection should not be shown as an audio error');
-  await harness.document.dispatch('click', { target: harness.introEnter });
+  await harness.document.dispatch('pointerdown', { target: harness.introEnter, isTrusted: true });
 
-  assert.equal(audio.paused, false, 'the visitor gesture should start playback while entering from the intro');
+  assert.equal(audio.paused, false, 'the trusted pointer gesture should start playback before the intro transition');
   assert.equal(audio.playCalls, 2);
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
+});
+
+test('the intro gesture retries an autoplay request that is still pending', async () => {
+  assert.ok(musicToggle, 'the music toggle module must be available');
+  const harness = createHarness({ pendingPlayCount: 1 });
+  const { button, audio } = musicToggle.init(harness.document, { PointerEvent: function PointerEvent() {} });
+
+  assert.equal(audio.paused, false, 'the initial browser autoplay request is still pending');
+  assert.equal(button.getAttribute('aria-pressed'), 'false', 'pending playback is not yet confirmed');
+  await harness.document.dispatch('pointerdown', { target: harness.introEnter, isTrusted: true });
+
+  assert.equal(audio.playCalls, 2, 'the user gesture must issue a fresh play request');
   assert.equal(button.getAttribute('aria-pressed'), 'true');
 });
 

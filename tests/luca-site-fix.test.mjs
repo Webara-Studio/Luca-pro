@@ -45,11 +45,17 @@ test('site loads the Luca repair layer after existing site scripts', () => {
   assert.match(riveRuntime, /data-luca-transition-ready/);
 });
 
+test('the first-visit intro stays open until the visitor activates it', () => {
+  assert.doesNotMatch(riveRuntime, /setTimeout\(\(\)=>\{H\$\(\)\},3500\)/, 'the page-load transition timer must not dismiss the welcome intro');
+  assert.ok(riveRuntime.includes('Z$&&Z$.addEventListener("click",e=>{e.preventDefault();H$()})'), 'the existing enter action must still run the intentional transition');
+  assert.ok(html.includes('lando.gold-v3.js?v=20270101-luca-intro-hold-v1'), 'the transition runtime change must bypass stale browser caches');
+});
+
 test('Luca typography maps the Cleo menu reference to matching font roles', () => {
   for (const family of ['Cormorant+Garamond', 'DM+Mono', 'Gochi+Hand', 'Plus+Jakarta+Sans', 'Space+Mono']) {
     assert.ok(html.includes(family), `missing reference type family ${family}`);
   }
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the font-role stylesheet must load the current version');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the font-role stylesheet must load the current version');
   assert.ok(css.includes('--luca-font-display: "Cormorant Garamond", Georgia, serif;'));
   assert.ok(css.includes('--luca-font-category: "Gochi Hand", cursive;'));
   assert.ok(css.includes('--luca-font-body: "DM Mono", ui-monospace, monospace;'));
@@ -137,7 +143,7 @@ test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink',
 
 test('The Feeling / What’s On section uses a Luca forest-and-gold surface with legible cream cards', () => {
   assert.match(html, /class=["']s is-otot-home["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the branded section background must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the branded section background must load the current stylesheet');
   assert.match(css, /\.s\.is-otot-home\s*\{[^}]*background-color:\s*#17231d;[^}]*background-image:[^}]*radial-gradient[^}]*linear-gradient/s);
   assert.match(css, /\.s\.is-otot-home\s+\.luca-readable-panel\s*\{[^}]*color:\s*#17231d\s*!important;[^}]*background:\s*rgba\(247,\s*240,\s*226,\s*\.97\)/s);
 });
@@ -513,6 +519,13 @@ test('mobile intro has one enter action, keyboard dismissal, and a fail-open pat
   assert.doesNotMatch(css, /\.luca-intro-skip/, 'no skip button styling should remain');
 });
 
+test('the intro wordmark loops through a draw, hold and wipe cycle', () => {
+  const introWordmark = css.slice(css.indexOf('.transition-w::after'), css.indexOf('@keyframes luca-loader-reveal'));
+  assert.match(introWordmark, /animation:\s*luca-intro-wordmark-write\s+3\.6s\s+ease-in-out\s+infinite/);
+  assert.match(introWordmark, /@keyframes luca-intro-wordmark-write\s*\{[\s\S]*?18%\s*\{[\s\S]*?68%,\s*76%\s*\{[\s\S]*?100%\s*\{/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.transition-w::after\s*\{[^}]*animation:\s*none;/s);
+});
+
 test('intro controller shows immediately and dismisses safely without Rive readiness', () => {
   assert.ok(introController, 'intro controller module is present');
   const observers = [];
@@ -702,7 +715,7 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
 
 test('Luca story photos have rounded, clipped edges within the photo lane', () => {
   assert.match(html, /id=["']luca-nights["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the story photo treatment must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the story photo treatment must load the current stylesheet');
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*\{[^}]*border-radius:\s*14px;[^}]*overflow:\s*hidden;/s);
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*>\s*img\s*\{[^}]*border-radius:\s*inherit/s);
 });
@@ -734,7 +747,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the current Luca site stylesheet must be loaded');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v3'), 'the current Luca site stylesheet must be loaded');
   assert.match(html, /luca-site-fix\.js\?v=20261231-luca-feeling-contrast-v2/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);

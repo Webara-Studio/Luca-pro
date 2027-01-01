@@ -564,7 +564,7 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
   letter-spacing: .18em;
   white-space: nowrap;
   pointer-events: none;
-  animation: luca-intro-wordmark-write 1.25s cubic-bezier(.22, .72, .24, 1) both;
+  animation: luca-intro-wordmark-write 3.6s ease-in-out infinite;
 }
 .transition-w .transition-rive { z-index: 1; }
 @keyframes luca-intro-wordmark-write {
@@ -574,18 +574,23 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
     filter: blur(2px);
     transform: translate(-50%, -50%) scale(.96);
   }
-  12% { opacity: 1; }
-  68% {
+  18% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    filter: blur(0);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  68%, 76% {
     opacity: 1;
     clip-path: inset(0 0 0 0);
     filter: blur(0);
     transform: translate(-50%, -50%) scale(1);
   }
   100% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    filter: blur(0);
-    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    filter: blur(2px);
+    transform: translate(-50%, -50%) scale(.96);
   }
 }
 @keyframes luca-loader-reveal {

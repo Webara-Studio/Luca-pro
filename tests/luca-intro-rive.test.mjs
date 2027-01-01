@@ -98,7 +98,7 @@ test('the visible intro writes on the warm LUCA title and masks the fluorescent 
   assert.ok(start >= 0 && end > start, 'missing scoped intro treatment');
   const introStyles = stylesheet.slice(start, end);
   assert.match(introStyles, /\.transition-w::before\s*\{[^}]*background:\s*#4a2e20[^}]*opacity:\s*1/s, 'opaque brown curtain must hide the Rive mark');
-  assert.match(introStyles, /\.transition-w::after\s*\{[^}]*content:\s*"LUCA"[^}]*color:\s*#c1a06a[^}]*animation:\s*luca-intro-wordmark-write\s+1\.25s/s, 'gold title must animate independently above the curtain');
+  assert.match(introStyles, /\.transition-w::after\s*\{[^}]*content:\s*"LUCA"[^}]*color:\s*#c1a06a[^}]*animation:\s*luca-intro-wordmark-write\s+3\.6s\s+ease-in-out\s+infinite/s, 'gold title must continuously cycle above the curtain');
   assert.match(introStyles, /@keyframes\s+luca-intro-wordmark-write/);
   assert.match(introStyles, /clip-path:\s*inset\(0\s+100%\s+0\s+0\)/, 'title should reveal from left to right');
   assert.doesNotMatch(introStyles, /\.transition-w\[data-luca-rive-fallback="true"\]::after/, 'title must not depend on Rive fallback state');

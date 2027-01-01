@@ -59,8 +59,8 @@
       button.title = 'Music could not be played. Try again.';
     };
 
-    const startPlayback = async ({ showError = false } = {}) => {
-      if (!audio.paused && !audio.ended) return true;
+    const startPlayback = async ({ showError = false, force = false } = {}) => {
+      if (!force && !audio.paused && !audio.ended) return true;
 
       button.removeAttribute('data-luca-music-error');
       button.title = 'Play Luca music';
@@ -87,7 +87,7 @@
     const startFromIntro = event => {
       const target = event.target;
       if (!introEntry || !(target === introEntry || introEntry.contains?.(target))) return;
-      void startPlayback({ showError: true });
+      void startPlayback({ showError: true, force: true });
     };
 
     audio.addEventListener('play', () => setPlaying(true));
@@ -100,6 +100,8 @@
     group.appendChild(button);
     group.appendChild(menuButton);
     audioHost.appendChild(audio);
+    const introGestureEvent = typeof windowRef?.PointerEvent === 'function' ? 'pointerdown' : 'touchstart';
+    documentRef.addEventListener?.(introGestureEvent, startFromIntro, true);
     documentRef.addEventListener?.('click', startFromIntro, true);
 
     const pauseOnPageHide = () => audio.pause();
