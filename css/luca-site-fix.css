@@ -607,9 +607,11 @@ html[data-luca-impact-ink="light"] .luca-readable-panel {
   }
 }
 
-/* Fail open: the page remains usable unless the transition handler is ready. */
-html:not(.luca-site-ready) .transition-w { display: none !important; }
+/* Render the first-paint intro immediately; fail open if the controller never activates. */
+html:not(.luca-site-ready):not(.luca-intro-pending) .transition-w { display: none !important; }
+html.luca-intro-pending .transition-w { display: flex !important; background-color: #4a2e20 !important; }
 html.luca-site-ready .transition-w { display: flex !important; background-color: #4a2e20 !important; }
+html.luca-intro-failed-open .transition-w { display: none !important; }
 .transition-btn {
   display: flex;
   flex-direction: column;

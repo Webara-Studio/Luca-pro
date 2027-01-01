@@ -49,7 +49,7 @@ test('Luca typography maps the Cleo menu reference to matching font roles', () =
   for (const family of ['Cormorant+Garamond', 'DM+Mono', 'Gochi+Hand', 'Plus+Jakarta+Sans', 'Space+Mono']) {
     assert.ok(html.includes(family), `missing reference type family ${family}`);
   }
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the font-role stylesheet must load the current version');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the font-role stylesheet must load the current version');
   assert.ok(css.includes('--luca-font-display: "Cormorant Garamond", Georgia, serif;'));
   assert.ok(css.includes('--luca-font-category: "Gochi Hand", cursive;'));
   assert.ok(css.includes('--luca-font-body: "DM Mono", ui-monospace, monospace;'));
@@ -137,7 +137,7 @@ test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink',
 
 test('The Feeling / What’s On section uses a Luca forest-and-gold surface with legible cream cards', () => {
   assert.match(html, /class=["']s is-otot-home["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the branded section background must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the branded section background must load the current stylesheet');
   assert.match(css, /\.s\.is-otot-home\s*\{[^}]*background-color:\s*#17231d;[^}]*background-image:[^}]*radial-gradient[^}]*linear-gradient/s);
   assert.match(css, /\.s\.is-otot-home\s+\.luca-readable-panel\s*\{[^}]*color:\s*#17231d\s*!important;[^}]*background:\s*rgba\(247,\s*240,\s*226,\s*\.97\)/s);
 });
@@ -503,41 +503,58 @@ test('mobile intro has one enter action, keyboard dismissal, and a fail-open pat
   assert.match(introSource, /transitionRiveInputs/);
   assert.match(introSource, /Escape/);
   assert.match(introSource, /focus\(\{\s*preventScroll:\s*true\s*\}\)/);
-  assert.match(css, /html:not\(\.luca-site-ready\)\s+\.transition-w\s*\{[^}]*display:\s*none\s*!important/s);
-  assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*display:\s*flex\s*!important/s);
+  assert.match(html, /classList\.add\(['\"]luca-intro-pending['\"]\)/, 'the first-paint bootstrap must reveal the intro before deferred scripts run');
+  assert.match(html, /luca-intro-failed-open/, 'a missing controller must fail open to the website');
+  assert.match(css, /html\.luca-intro-pending\s+\.transition-w\s*\{[^}]*display:\s*flex\s*!important/s, 'the bootstrap class must cover the page on first paint');
+  assert.match(css, /html\.luca-site-ready\s+\.transition-w\s*\{[^}]*display:\s*flex\s*!important/s);
   assert.match(css, /\.luca-site-ready\s+\.transition-w\s*\{[^}]*background-color:\s*#4a2e20\s*!important/i);
   assert.match(css, /\.transition-w::after/);
   assert.match(css, /\.transition-btn\s+\.btn-w[^}]*min-height:\s*48px/s);
   assert.doesNotMatch(css, /\.luca-intro-skip/, 'no skip button styling should remain');
 });
 
-test('intro controller keeps one enter action, traps focus, and restores the page on hide', () => {
+test('intro controller shows immediately and dismisses safely without Rive readiness', () => {
   assert.ok(introController, 'intro controller module is present');
   const observers = [];
   const appendedControls = [];
-  const makeNode = () => ({
-    attrs: new Map(), style: { display: 'flex', visibility: 'visible' }, inert: false, lastFocus: null, clicks: 0,
-    setAttribute(name, value) { this.attrs.set(name, String(value)); },
-    getAttribute(name) { return this.attrs.get(name) ?? null; },
-    hasAttribute(name) { return this.attrs.has(name); },
-    removeAttribute(name) { this.attrs.delete(name); },
-    focus(options) { this.lastFocus = options; document.activeElement = this; },
-    click() { this.clicks += 1; },
-    contains(node) { return node === enter; },
-  });
+  const timers = [];
+  const makeNode = () => {
+    const node = {
+      attrs: new Map(), style: { display: 'flex', visibility: 'visible' }, inert: false, lastFocus: null, clicks: 0,
+      classes: new Set(), handlers: new Map(),
+      classList: {
+        add(name) { node.classes.add(name); },
+        remove(name) { node.classes.delete(name); },
+        contains(name) { return node.classes.has(name); },
+      },
+      setAttribute(name, value) { this.attrs.set(name, String(value)); },
+      getAttribute(name) { return this.attrs.get(name) ?? null; },
+      hasAttribute(name) { return this.attrs.has(name); },
+      removeAttribute(name) { this.attrs.delete(name); },
+      focus(options) { this.lastFocus = options; document.activeElement = this; },
+      click() {
+        this.clicks += 1;
+        const listener = this.handlers.get('click');
+        listener?.handler({ preventDefault() {}, stopImmediatePropagation() {} });
+      },
+      addEventListener(type, handler, options) { this.handlers.set(type, { handler, options }); },
+      removeEventListener(type) { this.handlers.delete(type); },
+      contains(node) { return node === enter; },
+    };
+    return node;
+  };
   const overlay = makeNode();
   const wrapper = makeNode();
   const page = makeNode();
   const main = makeNode();
   const enter = makeNode();
-  wrapper.appendChild = (node) => appendedControls.push(node);
-  wrapper.querySelector = (selector) => selector === '[data-luca-intro-enter]' || selector === 'a' ? enter : null;
-  overlay.querySelector = (selector) => selector === '.transition-btn' ? wrapper : selector === '[data-luca-intro-enter]' ? enter : null;
+  wrapper.appendChild = node => appendedControls.push(node);
+  wrapper.querySelector = selector => selector === '[data-luca-intro-enter]' || selector === 'a' ? enter : null;
+  overlay.querySelector = selector => selector === '.transition-btn' ? wrapper : selector === '[data-luca-intro-enter]' ? enter : null;
   const rootClasses = new Set();
-  const rafCallbacks = [];
   const document = {
     activeElement: null,
-    documentElement: { classList: { add(value) { rootClasses.add(value); } } },
+    documentElement: { classList: { add(value) { rootClasses.add(value); }, remove(value) { rootClasses.delete(value); }, contains(value) { return rootClasses.has(value); } } },
     querySelector(selector) { return ({ '.transition-w': overlay, '.page-w': page, '#luca-main': main, main })[selector] || null; },
     createElement() { return makeNode(); },
     addEventListener(type, handler) { if (type === 'keydown') this.keydown = handler; },
@@ -547,22 +564,28 @@ test('intro controller keeps one enter action, traps focus, and restores the pag
   const window = {
     MutationObserver: class { constructor(callback) { this.callback = callback; observers.push(this); } observe() {} disconnect() {} },
     getComputedStyle(node) { return node.style; },
-    requestAnimationFrame(callback) { rafCallbacks.push(callback); },
+    setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; },
+    clearTimeout() {},
+    matchMedia() { return { matches: false }; },
   };
   const controller = introController.init(document, window);
   assert.ok(controller, 'controller initialises');
   assert.equal(appendedControls.length, 0, 'controller must not append a skip button');
-  assert.equal(page.inert, false, 'page stays available until the original handler is registered');
-  assert.equal(rootClasses.has('luca-site-ready'), false);
-
-  wrapper.setAttribute('data-luca-transition-ready', 'true');
-  observers[0].callback();
-  assert.equal(rootClasses.has('luca-site-ready'), true);
+  assert.equal(rootClasses.has('luca-site-ready'), true, 'intro becomes active without waiting for Rive');
   assert.equal(page.inert, true);
   assert.equal(page.getAttribute('aria-hidden'), 'true');
   assert.equal(overlay.getAttribute('aria-modal'), 'true');
   assert.equal(overlay.getAttribute('data-luca-rive-fallback'), 'true');
   assert.equal(document.activeElement, enter);
+  assert.equal(rootClasses.has('luca-intro-pending'), false, 'the controller takes over the head bootstrap without a visibility gap');
+
+  let readyPrevented = false;
+  let readyStopped = false;
+  wrapper.setAttribute('data-luca-transition-ready', 'true');
+  enter.handlers.get('click').handler({ preventDefault() { readyPrevented = true; }, stopImmediatePropagation() { readyStopped = true; } });
+  assert.equal(readyPrevented, false, 'a ready Rive transition keeps control of the existing enter action');
+  assert.equal(readyStopped, false);
+  wrapper.removeAttribute('data-luca-transition-ready');
 
   let prevented = false;
   document.keydown({ key: 'Tab', shiftKey: false, preventDefault() { prevented = true; } });
@@ -571,10 +594,10 @@ test('intro controller keeps one enter action, traps focus, and restores the pag
   document.keydown({ key: 'Tab', shiftKey: true, preventDefault() { prevented = true; } });
   assert.equal(document.activeElement, enter);
   document.keydown({ key: 'Escape', preventDefault() { prevented = true; } });
-  assert.equal(enter.clicks, 1, 'Escape invokes the existing enter action rather than a second dismissal path');
-
-  overlay.style.visibility = 'hidden';
-  observers[1].callback();
+  assert.equal(enter.clicks, 1, 'Escape invokes the existing enter action');
+  assert.equal(overlay.classList.contains('luca-opening'), true, 'the local CSS fallback starts when Rive is unavailable');
+  assert.equal(timers.at(-1).delay, 900, 'the fallback waits for the opening curtain animation');
+  timers.at(-1).callback();
   assert.equal(page.inert, false);
   assert.equal(page.getAttribute('aria-hidden'), null);
   assert.equal(overlay.getAttribute('aria-modal'), null);
@@ -679,7 +702,7 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
 
 test('Luca story photos have rounded, clipped edges within the photo lane', () => {
   assert.match(html, /id=["']luca-nights["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the story photo treatment must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the story photo treatment must load the current stylesheet');
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*\{[^}]*border-radius:\s*14px;[^}]*overflow:\s*hidden;/s);
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*>\s*img\s*\{[^}]*border-radius:\s*inherit/s);
 });
@@ -711,7 +734,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-typography-v1'), 'the current Luca site stylesheet must be loaded');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the current Luca site stylesheet must be loaded');
   assert.match(html, /luca-site-fix\.js\?v=20261231-luca-feeling-contrast-v2/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);

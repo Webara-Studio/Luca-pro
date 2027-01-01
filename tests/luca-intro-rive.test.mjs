@@ -94,7 +94,7 @@ test('the brown Luca loader lifts away to reveal the website after page load', (
 test('the visible intro writes on the warm LUCA title and masks the fluorescent Rive wordmark', () => {
   const stylesheet = readFileSync(join(root, 'css/luca-site-fix.css'), 'utf8');
   const start = stylesheet.indexOf('/* Keep the Rive transition runtime');
-  const end = stylesheet.indexOf('/* Fail open:', start);
+  const end = stylesheet.indexOf('/* Render the first-paint intro immediately;', start);
   assert.ok(start >= 0 && end > start, 'missing scoped intro treatment');
   const introStyles = stylesheet.slice(start, end);
   assert.match(introStyles, /\.transition-w::before\s*\{[^}]*background:\s*#4a2e20[^}]*opacity:\s*1/s, 'opaque brown curtain must hide the Rive mark');

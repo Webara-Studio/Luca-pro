@@ -13,24 +13,50 @@
     if (!enter) return null;
     enter.setAttribute('data-luca-intro-enter', '');
 
+    const rootElement = documentRef.documentElement;
+    if (rootElement.classList.contains('luca-intro-failed-open')) return null;
     if (!main.id) main.id = 'luca-main';
     if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+
+    const Observer = windowRef.MutationObserver;
+    if (!Observer) return null;
 
     let active = false;
     let destroyed = false;
     let visibilityObserver = null;
-    const Observer = windowRef.MutationObserver;
-    if (!Observer) return null;
+    let fallbackTimer = null;
 
     function closeAfterTransition() {
       if (!active || destroyed) return;
       active = false;
+      if (fallbackTimer !== null) {
+        windowRef.clearTimeout?.(fallbackTimer);
+        fallbackTimer = null;
+      }
       page.inert = false;
       page.removeAttribute('aria-hidden');
       overlay.setAttribute('aria-hidden', 'true');
       overlay.removeAttribute('aria-modal');
+      overlay.classList.remove('luca-opening');
+      rootElement.classList.remove('luca-site-ready');
+      rootElement.classList.remove('luca-intro-pending');
       visibilityObserver?.disconnect();
       main.focus({ preventScroll: true });
+    }
+
+    function dismissWithoutRive(event) {
+      if (!active || destroyed || actions.hasAttribute('data-luca-transition-ready')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (overlay.classList.contains('luca-opening')) return;
+
+      overlay.classList.add('luca-opening');
+      const reducedMotion = windowRef.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      fallbackTimer = windowRef.setTimeout(() => {
+        if (!active || destroyed) return;
+        overlay.style.visibility = 'hidden';
+        closeAfterTransition();
+      }, reducedMotion ? 260 : 900);
     }
 
     function activate() {
@@ -48,7 +74,8 @@
         if (windowRef.getComputedStyle(overlay).visibility === 'hidden') closeAfterTransition();
       });
       visibilityObserver.observe(overlay, { attributes: true, attributeFilter: ['style'] });
-      documentRef.documentElement.classList.add('luca-site-ready');
+      rootElement.classList.remove('luca-intro-pending');
+      rootElement.classList.add('luca-site-ready');
       enter.focus({ preventScroll: true });
     }
 
@@ -78,21 +105,16 @@
     }
 
     documentRef.addEventListener('keydown', onKeyDown, true);
-    const readyObserver = new Observer(() => {
-      if (actions.hasAttribute('data-luca-transition-ready')) {
-        readyObserver.disconnect();
-        activate();
-      }
-    });
-    if (actions.hasAttribute('data-luca-transition-ready')) activate();
-    else readyObserver.observe(actions, { attributes: true, attributeFilter: ['data-luca-transition-ready'] });
+    enter.addEventListener('click', dismissWithoutRive, true);
+    activate();
 
     return {
       destroy() {
         destroyed = true;
         active = false;
-        readyObserver.disconnect();
+        if (fallbackTimer !== null) windowRef.clearTimeout?.(fallbackTimer);
         visibilityObserver?.disconnect();
+        enter.removeEventListener('click', dismissWithoutRive, true);
         documentRef.removeEventListener('keydown', onKeyDown, true);
       },
     };
