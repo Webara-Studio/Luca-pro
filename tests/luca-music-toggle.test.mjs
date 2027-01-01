@@ -68,7 +68,9 @@ class FakeElement {
 
   async play() {
     this.playCalls += 1;
-    if (this.rejectPlay) return Promise.reject(new Error('play was rejected'));
+    if (this.rejectPlay === true || (Number.isInteger(this.rejectPlay) && this.playCalls <= this.rejectPlay)) {
+      return Promise.reject(new Error('play was rejected'));
+    }
     this.paused = false;
     await this.dispatch('play');
     return undefined;
@@ -86,12 +88,22 @@ function createHarness({ rejectPlay = false } = {}) {
   const reserve = new FakeElement('a');
   const menuButton = new FakeElement('button');
   menuButton.setAttribute('data-nav-ham', '');
+  const introEnter = new FakeElement('a');
+  introEnter.setAttribute('data-luca-intro-enter', '');
   parent.appendChild(reserve);
   parent.appendChild(menuButton);
   const body = new FakeElement('body');
   const created = [];
+  const documentListeners = new Map();
   const document = {
     body,
+    addEventListener(type, listener) { documentListeners.set(type, listener); },
+    removeEventListener(type) { documentListeners.delete(type); },
+    async dispatch(type, event = {}) {
+      const listener = documentListeners.get(type);
+      if (listener) return listener({ type, target: event.target ?? null });
+      return undefined;
+    },
     createElement(tagName) {
       const element = new FakeElement(tagName, tagName === 'audio' && rejectPlay);
       created.push(element);
@@ -99,24 +111,25 @@ function createHarness({ rejectPlay = false } = {}) {
     },
     querySelector(selector) {
       if (selector === '[data-nav-ham]') return menuButton;
+      if (selector === '[data-luca-intro-enter]') return introEnter;
       if (selector === '[data-luca-music-toggle]') return created.find(element => element.hasAttribute('data-luca-music-toggle')) ?? null;
       return null;
     }
   };
-  return { document, parent, reserve, menuButton, body, created };
+  return { document, parent, reserve, menuButton, introEnter, body, created };
 }
 
 test('the uploaded Luca music asset and cache-versioned control are present', () => {
   assert.ok(existsSync(assetPath), 'the supplied music must be included in the site assets');
   assert.ok(statSync(assetPath).size > 0, 'the music asset must not be empty');
-  assert.ok(html.includes('luca-music-toggle.js?v=20261231-luca-music-v1'), 'the cache-versioned toggle script must be loaded');
+  assert.ok(html.includes('luca-music-toggle.js?v=20270101-luca-music-v2'), 'the cache-versioned toggle script must be loaded');
   assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-intro-first-paint-v2'), 'the new navigation-control styles must be loaded');
   assert.match(css, /\.luca-nav-controls\s*\{/);
   assert.match(css, /\.luca-audio-toggle\s*\{/);
   assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.luca-audio-toggle\s*\{[^}]*width:\s*clamp\(\s*44px\s*,\s*13\.05vw\s*,\s*52px\s*\)/, 'the audio and menu targets should stay visually aligned on phones');
 });
 
-test('initialisation puts a non-autoplaying accessible toggle beside the menu', () => {
+test('initialisation starts music automatically and keeps an accessible toggle beside the menu', () => {
   assert.ok(musicToggle, 'the music toggle module must be available');
   const harness = createHarness();
   const instance = musicToggle.init(harness.document, {});
@@ -129,26 +142,43 @@ test('initialisation puts a non-autoplaying accessible toggle beside the menu', 
   assert.equal(parent.children[0], reserve);
   assert.equal(group.className, 'luca-nav-controls');
   assert.deepEqual(group.children, [button, menuButton]);
-  assert.equal(button.getAttribute('aria-label'), 'Play Luca music');
-  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  assert.equal(button.getAttribute('aria-label'), 'Pause Luca music');
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
   assert.equal(button.type, 'button');
-  assert.equal(audio.preload, 'none');
+  assert.equal(audio.preload, 'auto');
   assert.equal(audio.loop, true);
   assert.equal(audio.hasAttribute('autoplay'), false);
-  assert.equal(audio.hasAttribute('src'), false, 'the track should not transfer before the visitor presses Play');
+  assert.equal(audio.getAttribute('src'), '/assets/audio/luca-background-music.mp3');
+  assert.equal(audio.paused, false, 'playback should be attempted as the intro starts');
+  assert.equal(audio.playCalls, 1);
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
   assert.equal(body.children[0], audio);
   assert.equal(musicToggle.init(harness.document, {}), null, 'initialisation should not add duplicate toggles');
 });
 
+test('the intro entry gesture retries playback when autoplay is blocked', async () => {
+  assert.ok(musicToggle, 'the music toggle module must be available');
+  const harness = createHarness({ rejectPlay: 1 });
+  const { button, audio } = musicToggle.init(harness.document, {});
+
+  assert.equal(audio.paused, true, 'the simulated browser blocks the initial autoplay attempt');
+  assert.equal(button.getAttribute('data-luca-music-error'), null, 'expected autoplay policy rejection should not be shown as an audio error');
+  await harness.document.dispatch('click', { target: harness.introEnter });
+
+  assert.equal(audio.paused, false, 'the visitor gesture should start playback while entering from the intro');
+  assert.equal(audio.playCalls, 2);
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
+});
+
 test('the toggle starts playback on request and pauses it on the next press', async () => {
   assert.ok(musicToggle, 'the music toggle module must be available');
-  const harness = createHarness();
+  const harness = createHarness({ rejectPlay: 1 });
   const { button, audio } = musicToggle.init(harness.document, {});
 
   await button.dispatch('click');
   assert.equal(audio.getAttribute('src'), '/assets/audio/luca-background-music.mp3');
   assert.equal(audio.paused, false);
-  assert.equal(audio.playCalls, 1);
+  assert.equal(audio.playCalls, 2);
   assert.equal(button.getAttribute('aria-pressed'), 'true');
   assert.equal(button.getAttribute('aria-label'), 'Pause Luca music');
 

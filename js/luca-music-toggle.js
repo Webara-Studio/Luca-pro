@@ -36,12 +36,12 @@
 
     const audio = documentRef.createElement('audio');
     audio.id = AUDIO_ID;
-    audio.preload = 'none';
+    audio.preload = 'auto';
     audio.loop = true;
     audio.volume = 0.55;
     audio.hidden = true;
     audio.setAttribute('id', AUDIO_ID);
-    audio.setAttribute('preload', 'none');
+    audio.setAttribute('preload', 'auto');
     audio.setAttribute('loop', '');
     audio.setAttribute('aria-hidden', 'true');
     audio.setAttribute('data-luca-background-audio', '');
@@ -59,20 +59,35 @@
       button.title = 'Music could not be played. Try again.';
     };
 
-    const togglePlayback = async () => {
-      if (!audio.paused && !audio.ended) {
-        audio.pause();
-        return;
-      }
+    const startPlayback = async ({ showError = false } = {}) => {
+      if (!audio.paused && !audio.ended) return true;
 
       button.removeAttribute('data-luca-music-error');
       button.title = 'Play Luca music';
       if (!audio.hasAttribute('src')) audio.setAttribute('src', MUSIC_SOURCE);
       try {
         await audio.play();
+        return true;
       } catch {
-        setPlaybackError();
+        if (showError) setPlaybackError();
+        return false;
       }
+    };
+
+    const togglePlayback = async () => {
+      if (!audio.paused && !audio.ended) {
+        audio.pause();
+        return;
+      }
+      await startPlayback({ showError: true });
+    };
+
+    const introEntry = documentRef.querySelector('[data-luca-intro-enter]')
+      || documentRef.querySelector('.transition-w .transition-btn a');
+    const startFromIntro = event => {
+      const target = event.target;
+      if (!introEntry || !(target === introEntry || introEntry.contains?.(target))) return;
+      void startPlayback({ showError: true });
     };
 
     audio.addEventListener('play', () => setPlaying(true));
@@ -85,10 +100,12 @@
     group.appendChild(button);
     group.appendChild(menuButton);
     audioHost.appendChild(audio);
+    documentRef.addEventListener?.('click', startFromIntro, true);
 
     const pauseOnPageHide = () => audio.pause();
     windowRef?.addEventListener?.('pagehide', pauseOnPageHide, { once: true });
 
+    void startPlayback();
     return { button, audio, group };
   }
 
