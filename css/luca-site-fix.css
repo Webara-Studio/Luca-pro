@@ -1053,3 +1053,19 @@ body p *,
   font-family: var(--luca-font-category) !important;
   font-weight: 400 !important;
 }
+
+/* Desktop hero badge clearance: keep the plaque above the portrait photo. */
+@media (min-width: 641px) {
+  .home-hero .luca-hero-portrait {
+    inset: clamp(90px, 12vh, 120px) 0 0;
+  }
+  .home-hero.luca-hero-stage > .home-hero-tablet-hero-text:not(.luca-hero-portrait):not(.luca-hero-copy) {
+    position: absolute;
+    z-index: 2;
+    top: clamp(56px, 7vh, 68px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+  }
+}
+/* End desktop hero badge clearance */

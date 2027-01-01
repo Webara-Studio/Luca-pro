@@ -108,7 +108,7 @@ test('Luca typography maps the Cleo menu reference to matching font roles', () =
   for (const family of ['Cormorant+Garamond', 'DM+Mono', 'Gochi+Hand', 'Plus+Jakarta+Sans', 'Space+Mono']) {
     assert.ok(html.includes(family), `missing reference type family ${family}`);
   }
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v3'), 'the font-role stylesheet must load the current version');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v4'), 'the font-role stylesheet must load the current version');
   assert.ok(css.includes('--luca-font-display: "Cormorant Garamond", Georgia, serif;'));
   assert.ok(css.includes('--luca-font-category: "Gochi Hand", cursive;'));
   assert.ok(css.includes('--luca-font-body: "DM Mono", ui-monospace, monospace;'));
@@ -196,7 +196,7 @@ test('feeling and What’s On copy uses LUCA brand type and adaptive solid ink',
 
 test('The Feeling / What’s On section uses a Luca forest-and-gold surface with legible cream cards', () => {
   assert.match(html, /class=["']s is-otot-home["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v3'), 'the branded section background must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v4'), 'the branded section background must load the current stylesheet');
   assert.match(css, /\.s\.is-otot-home\s*\{[^}]*background-color:\s*#17231d;[^}]*background-image:[^}]*radial-gradient[^}]*linear-gradient/s);
   assert.match(css, /\.s\.is-otot-home\s+\.luca-readable-panel\s*\{[^}]*color:\s*#17231d\s*!important;[^}]*background:\s*rgba\(247,\s*240,\s*226,\s*\.97\)/s);
 });
@@ -474,9 +474,19 @@ test('supplied LUCA logo derivatives are transparent and wired into intro and re
   assert.match(js, /luca-header-logo-wordmark[^>]+luca-logo-wordmark\.png/);
   const logoCss = css.slice(css.indexOf('/* Faithful derivatives of the supplied LUCA mark'), css.indexOf('.home-hero.luca-hero-stage'));
   assert.match(logoCss, /@media \(max-width: 640px\)[\s\S]*?\.luca-header-logo-wordmark\s*\{\s*display:\s*none;/);
-  assert.match(html, /luca-site-fix\.css\?v=20270101-luca-brand-mark-v3/);
+  assert.match(html, /luca-site-fix\.css\?v=20270101-luca-brand-mark-v4/);
   assert.match(html, /luca-site-fix\.js\?v=20270101-luca-brand-mark-v1/);
   assert.match(html, /rel="preload" as="image" href="\/assets\/luca-brand\/luca-logo-lockup\.png"/);
+});
+
+test('desktop Luca hero badge clears the portrait instead of covering it', () => {
+  const start = css.indexOf('/* Desktop hero badge clearance');
+  const end = css.indexOf('/* End desktop hero badge clearance */', start);
+  assert.ok(start >= 0 && end > start, 'the desktop-only badge placement rule must be documented');
+  const desktopHeroCss = css.slice(start, end);
+  assert.match(desktopHeroCss, /@media\s*\(min-width:\s*641px\)/);
+  assert.match(desktopHeroCss, /\.home-hero \.luca-hero-portrait\s*\{[^}]*inset:\s*clamp\(90px,\s*12vh,\s*120px\)\s+0\s+0;/s, 'the desktop portrait needs a clear top margin');
+  assert.match(desktopHeroCss, /\.home-hero\.luca-hero-stage\s*>\s*\.home-hero-tablet-hero-text:not\(\.luca-hero-portrait\):not\(\.luca-hero-copy\)\s*\{[^}]*position:\s*absolute;[^}]*top:\s*clamp\(56px,\s*7vh,\s*68px\);[^}]*left:\s*50%;[^}]*transform:\s*translateX\(-50%\);/s, 'the badge should sit above the portrait with a stable centre alignment');
 });
 
 test('mobile hero uses the supplied wordmark on an animated Luca terracotta wave', () => {
@@ -807,7 +817,7 @@ test('mobile story keeps vertical flow and moves photo cards in alternating scro
 
 test('Luca story photos have rounded, clipped edges within the photo lane', () => {
   assert.match(html, /id=["']luca-nights["']/);
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v3'), 'the story photo treatment must load the current stylesheet');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v4'), 'the story photo treatment must load the current stylesheet');
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*\{[^}]*border-radius:\s*14px;[^}]*overflow:\s*hidden;/s);
   assert.match(css, /#luca-nights\s+\.horizontal-item-img-w\s*>\s*img\s*\{[^}]*border-radius:\s*inherit/s);
 });
@@ -846,7 +856,7 @@ test('mobile story background stays dark with a fixed base and keeps story copy 
 });
 
 test('mobile rainforest leaves drift subtly only after reveal and stay still for reduced motion', () => {
-  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v3'), 'the current Luca site stylesheet must be loaded');
+  assert.ok(html.includes('luca-site-fix.css?v=20270101-luca-brand-mark-v4'), 'the current Luca site stylesheet must be loaded');
   assert.match(html, /luca-site-fix\.js\?v=20270101-luca-brand-mark-v1/);
   assert.match(css, /@keyframes\s+luca-story-foliage-drift/);
   assert.match(css, /from\s*\{[^}]*background-position:\s*left center;/s);
